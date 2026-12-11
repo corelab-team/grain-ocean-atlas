@@ -1,0 +1,2127 @@
+/* ===================================================================
+   Презентация «Путь зерна» — оформление по макетам «Design concept 17.09».
+
+   Здесь живут шрифт, переменные темы и общие детали интерфейса
+   (стеклянные панели, кнопки, табы, метки, шапка экрана, навигация).
+   Раскладки экранов — в styles/story.css, разбор макетов —
+   в docs/design-concept-17-09.md.
+
+   ВАЖНО: всё, что тут написано, действует только внутри презентации —
+   селекторы начинаются с #sec-story (обёртка раздела в app.html
+   и на отдельной странице story.html). Глобус и карта мониторинга
+   лежат в том же документе и должны выглядеть как раньше, поэтому
+   ни одного правила на :root, body или голые теги здесь нет.
+
+   Порядок разделов: шрифт → переменные → фон → шапка → кнопки →
+   панели → строки показателей → табы → метки на сцене → навигация.
+   =================================================================== */
+
+/* ------------------------------ шрифт ------------------------------
+   Inter из assets/fonts/inter (лицензия OFL лежит рядом). Дизайнеры
+   взяли его вместо недоступного Akkurat. Начертания статические:
+   Light 300 — заголовки, Regular 400 — основной текст, Medium 500
+   и SemiBold 600 — акценты и цифры. Файлы локальные, в собранный
+   dist их вшивает tools/build_dist.py: он подставляет содержимое файла
+   прямо в стиль, как data:URI. */
+
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 300;
+  font-display: block;
+  src: url(../assets/fonts/inter/Inter-Light.woff2) format('woff2');
+}
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 400;
+  font-display: block;
+  src: url(../assets/fonts/inter/Inter-Regular.woff2) format('woff2');
+}
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 500;
+  font-display: block;
+  src: url(../assets/fonts/inter/Inter-Medium.woff2) format('woff2');
+}
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 600;
+  font-display: block;
+  src: url(../assets/fonts/inter/Inter-SemiBold.woff2) format('woff2');
+}
+
+/* ---------------------------- переменные ----------------------------
+   Значения сняты с кадров макетов (assets/concept/frames, 1920x1080)
+   и с UI KIT. Заодно переопределяем переменные общей темы (--body,
+   --mono, --text, --panel и прочие из styles/app.css) — так экраны,
+   которые ещё не переверстаны под новый дизайн, сразу получают новый
+   шрифт и цвета, а соседние разделы стенда остаются нетронутыми. */
+
+#sec-story {
+  /* шкала раскладки — значения с выгрузки Figma 18.09 (.code.txt) */
+  --sc-edge: 64px;               /* отступ интерфейса от края экрана */
+  --sc-pad: 32px;                /* внутренний отступ панели */
+  --sc-gap: 16px;                /* шаг между строками и панелями */
+  --sc-r: 24px;                  /* радиус панели */
+  --sc-r-btn: 32px;              /* радиус кнопки, метки, плитки меню */
+  --sc-btn-h: 108px;             /* высота кнопки */
+  --sc-col-l: 434px;             /* левая колонка панелей */
+  --sc-col-r: 440px;             /* правая колонка панелей */
+  --sc-nav-w: 480px;             /* кнопка навигации снизу */
+
+  /* цвета */
+  --sc-bg: #141d23;              /* фон страницы за скруглённым кадром */
+  --sc-gold: #DDC195;            /* акцент: заголовки экранов */
+  --sc-text: #FFFFFF;
+  --sc-muted: rgba(255, 255, 255, .7);
+  --sc-dim: rgba(255, 255, 255, .5);
+
+  /* Стекло по киту: панель — светлая заливка 10 % и размытие 35,
+     кнопка — тёмно-зелёная заливка 20 % и размытие 20. Обводки нет:
+     форму держит двойное внутреннее свечение. */
+  --sc-glass: rgba(246, 246, 246, .1);
+  --sc-glass-soft: rgba(246, 246, 246, .06);
+  --sc-glass-line: rgba(255, 255, 255, .12);
+  --sc-blur: blur(35px);
+  --sc-btn-bg: rgba(15, 40, 28, .2);
+  --sc-btn-blur: blur(20px);
+  --sc-btn-glow: inset 0 0 4px rgba(255, 255, 255, .25),
+    inset 0 0 35px rgba(255, 255, 255, .15);
+  --sc-btn-line: rgba(255, 255, 255, .16);
+
+  /* золотая кнопка: плотная заливка со свечением по краю изнутри */
+  --sc-gold-bg: #855812;
+  --sc-gold-glow: inset 0 0 4px #FFDDA7, inset 0 0 35px #F5D197;
+
+  /* выбранный объект: голубоватое стекло со своим свечением */
+  --sc-pick: rgba(34, 79, 107, .5);
+  --sc-pick-glow: inset 0 0 4px #CDDAEF, inset 0 0 35px #88CBED;
+  --sc-pick-line: rgba(168, 214, 236, .55);
+  /* невыбранный сегмент меню и метки */
+  --sc-dark: rgba(15, 40, 28, .45);
+
+  /* шкала «Оценка показателя» и плашки-статусы: зелёное — в норме,
+     красноватое — превышение. Цвета сняты с кадра 05-soil-1. */
+  --sc-ok: #478E7A;
+  --sc-bad: #9A5148;
+  --sc-ok-bg: rgba(0, 72, 55, .45);
+  --sc-ok-line: rgba(95, 191, 143, .38);
+  --sc-ok-text: #19C899;
+  --sc-bad-bg: rgba(96, 40, 34, .62);
+  --sc-bad-line: rgba(214, 128, 112, .40);
+  --sc-bad-text: #E7A395;
+
+  /* переопределение общей темы (styles/app.css) для старых экранов */
+  --mono: 'Inter', 'Segoe UI', system-ui, sans-serif;
+  --body: 'Inter', 'Segoe UI', system-ui, sans-serif;
+  --text: var(--sc-text);
+  --strong: #FFFFFF;
+  --muted: var(--sc-muted);
+  --hint: var(--sc-dim);
+  --accent: var(--sc-gold);
+  --accent-soft: rgba(221, 193, 149, .12);
+  --accent-press: rgba(221, 193, 149, .18);
+  --title: var(--sc-gold);
+  --panel: var(--sc-glass);
+  --card-bg: var(--sc-bg);
+  --line: var(--sc-glass-line);
+  --btn-bg: var(--sc-gold-bg);
+  --btn-fg: #FFFFFF;
+  --btn-shadow: var(--sc-gold-glow);
+
+  font-family: var(--body);
+  font-weight: 400;
+}
+
+/* ------------------------------- фон -------------------------------
+   Сцена лежит во весь экран, поэтому фон виден только по краям
+   и под прозрачными сценами (остров Центра вырезан из фона).
+   Звёздная россыпь из общей темы презентации не нужна. */
+
+#sec-story #card {
+  background-color: var(--sc-bg);
+  background-image: none;
+}
+#sec-story #stars { display: none; }
+
+/* На отдельной странице story.html фон страницы тоже должен быть
+   новым: там за пределами #card видна подложка body. */
+body.story-screen { background: var(--sc-bg, #141D23); }
+
+/* ---------------------------- шапка экрана ----------------------------
+   Надзаголовок капсом, крупный заголовок золотом, подзаголовок.
+   Слева сверху, на расстоянии 64 px от краёв. */
+
+#sec-story .sc-head {
+  position: absolute;
+  left: var(--sc-edge);
+  top: var(--sc-edge);
+  z-index: 5;
+  /* ширина строки заголовка в макетах — 1400 px: длинные названия
+     не должны переноситься там, где в Figma они в одну строку */
+  width: 1400px;
+}
+
+/* Надзаголовок стоит на 64, заголовок под ним на 110 — так в выгрузке
+   Figma. Без надзаголовка заголовок сам начинается с 64. */
+#sec-story .sc-eyebrow + .sc-title { margin-top: 18px; }
+
+#sec-story .sc-eyebrow {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 300;
+  line-height: 28px;
+  text-transform: uppercase;
+  color: var(--sc-muted);
+}
+
+#sec-story .sc-title {
+  margin: 0;
+  font-size: 42px;
+  font-weight: 400;
+  line-height: 48px;
+  text-transform: uppercase;
+  color: var(--sc-gold);
+  /* переносы строк в заголовках расставлены вручную, как в макетах */
+  white-space: pre-line;
+}
+
+#sec-story .sc-sub {
+  margin: 16px 0 0;
+  font-size: 20px;
+  font-weight: 300;
+  line-height: 28px;
+  white-space: pre-line;
+  color: var(--sc-muted);
+}
+
+/* ------------------------------ кнопки ------------------------------
+   Две разновидности. Стеклянная — обычная, их на экране может быть
+   сколько угодно. Золотая — главная, по правилу кита не больше одной
+   на экран. Высота одинаковая. */
+
+#sec-story .sc-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  width: 100%;
+  height: var(--sc-btn-h);
+  padding: 0 24px;
+  border-radius: var(--sc-r-btn);
+  background: var(--sc-btn-bg);
+  -webkit-backdrop-filter: var(--sc-btn-blur);
+  backdrop-filter: var(--sc-btn-blur);
+  box-shadow: var(--sc-btn-glow);
+  color: var(--sc-text);
+  font-family: var(--body);
+  font-size: 24px;
+  font-weight: 300;
+  line-height: 32px;
+  text-align: center;
+  transition: background .18s ease, box-shadow .18s ease;
+}
+#sec-story .sc-btn:active {
+  background: rgba(255, 255, 255, .16);
+}
+
+/* Золотая — главная кнопка экрана. Форма другая: полная скруглённость
+   и тонкая светлая обводка поверх плотной заливки. */
+#sec-story .sc-btn.is-gold {
+  border-radius: 999px;
+  background: var(--sc-gold-bg);
+  box-shadow: var(--sc-gold-glow), inset 0 0 0 1px rgba(255, 255, 255, .2);
+  color: #FFFFFF;
+  font-weight: 300;
+}
+/* нажатая золотая кнопка (кадры 09-seed-3-b/c): та же пилюля,
+   приглушённое золото и белое внутреннее свечение вместо золотого */
+#sec-story .sc-btn.is-gold-on {
+  border-radius: 999px;
+  background: #79623e;
+  box-shadow: inset 0 0 4px rgba(255, 255, 255, .25), inset 0 0 35px rgba(255, 255, 255, .15),
+    inset 0 0 0 1px rgba(255, 255, 255, .2);
+  color: #FFFFFF;
+  font-weight: 300;
+}
+#sec-story .sc-btn.is-gold:active {
+  background: #6F4A0E;
+}
+
+/* ------------------------------ панели ------------------------------
+   Стеклянная плашка: светлая заливка, сильное размытие, радиус 24,
+   внутренний отступ 32. Всё содержимое панелей — через эти классы. */
+
+#sec-story .sc-panel {
+  padding: var(--sc-pad);
+  border-radius: var(--sc-r);
+  background: var(--sc-glass);
+  -webkit-backdrop-filter: var(--sc-blur);
+  backdrop-filter: var(--sc-blur);
+  color: var(--sc-text);
+}
+
+#sec-story .sc-panel-t {
+  margin: 0;
+  /* переносы строк в заголовках панелей расставлены вручную, как в макетах */
+  white-space: pre-line;
+  font-size: 32px;
+  font-weight: 300;
+  line-height: 38.4px;
+  color: var(--sc-text);
+}
+
+/* Панель, у которой в макете текст шире колонки и не переносится
+   (кадр 09, «Фитосанитарный мониторинг»): строки остаются как набраны. */
+#sec-story .sc-panel.is-nowrap .sc-panel-t,
+#sec-story .sc-panel.is-nowrap .sc-panel-sub { white-space: pre; }
+
+#sec-story .sc-panel-cap {
+  margin: 0 0 26px;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 19.6px;
+  color: var(--sc-muted);
+}
+/* панель отчёта (кадр 12): надпись и пометка крупнее обычных */
+#sec-story .sc-panel.is-report .sc-panel-cap {
+  font-size: 20px;
+  font-weight: 300;
+  line-height: 28px;
+}
+#sec-story .sc-panel.is-report .sc-note {
+  margin-top: 26px;
+  font-size: 20px;
+  font-weight: 300;
+  line-height: 28px;
+  color: var(--sc-muted);
+}
+
+#sec-story .sc-panel-p {
+  margin: 26px 0 0;
+  white-space: pre-line;
+  font-size: 24px;
+  font-weight: 300;
+  line-height: 32px;
+  color: var(--sc-muted);
+}
+#sec-story .sc-panel-t + .sc-panel-p { margin-top: 26px; }
+/* панель из одного абзаца: текст прижат к верхнему отступу */
+#sec-story .sc-panel-p:first-child { margin-top: 0; }
+
+/* требования страны назначения (экран 21): правка заказчика 29.09
+   принесла дословные тексты по пяти странам — у части из них (Иран,
+   Индонезия) по три развёрнутых пункта, и на кегле 24/32 панель
+   упиралась в нижнюю навигацию. Текст короче не делаем — только кегль. */
+#sec-story .sc-panel.is-country .sc-panel-p {
+  margin-top: 18px;
+  font-size: 19px;
+  line-height: 26px;
+}
+
+/* строки показателей: номер, название, значение */
+
+#sec-story .sc-rows {
+  margin-top: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+#sec-story .sc-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 44px;
+  padding: 0 18px 0 0;
+  border-radius: 12px;
+  background: var(--sc-glass-soft);
+}
+
+#sec-story .sc-row-n {
+  flex: none;
+  width: 48px;
+  text-align: center;
+  font-size: 16px;
+  font-weight: 400;
+  color: var(--sc-dim);
+}
+
+#sec-story .sc-row-k {
+  flex: 1;
+  min-width: 0;
+  font-size: 18px;
+  font-weight: 400;
+  color: var(--sc-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#sec-story .sc-row-v {
+  flex: none;
+  font-size: 18px;
+  font-weight: 500;
+  color: var(--sc-text);
+}
+
+#sec-story .sc-note {
+  margin-top: 16px;
+  font-size: 15px;
+  line-height: 20px;
+  color: var(--sc-dim);
+}
+
+/* подзаголовок под названием панели: тише заголовка, но крупнее пометки */
+#sec-story .sc-panel-sub {
+  margin: 26px 0 0;
+  white-space: pre-line;
+  font-size: 24px;
+  font-weight: 300;
+  line-height: 32px;
+  color: var(--sc-muted);
+}
+/* кадр 05: пояснения в панелях набраны мельче обычного — 20/28 */
+#sec-story .sc-panel.is-sub20 .sc-panel-sub {
+  font-size: 20px;
+  line-height: 28px;
+}
+#sec-story .sc-panel-cap + .sc-panel-sub,
+#sec-story .sc-panel-sub:first-child,
+#sec-story .sc-panel-t.is-small { margin-top: 0; }
+/* панель-подпись: заголовок в размер обычного текста (кадр 07) */
+#sec-story .sc-panel-t.is-small { font-size: 24px; line-height: 32px; }
+/* подзаголовок экрана меню крупнее обычного */
+/* в кадре 02 подзаголовок стоит на 183 px: заголовок в две строки
+   кончается на 160, зазор 23 */
+#sec-story .sc-sub.is-big { font-size: 24px; line-height: 32px; margin-top: 23px; }
+
+/* крупное слово-значение (панель «Доза удобрения») */
+/* Кадр 06: значение набрано 64 px с обрезкой рамки по прописной
+   (text-box-trim): в CSS это интерлиньяж 64 x 0,7275 = 46,6.
+   Отступ сверху — зазор панели 26. */
+#sec-story .sc-big {
+  margin-top: 26px;
+  font-size: 64px;
+  font-weight: 300;
+  line-height: 46.6px;
+  color: var(--sc-gold);
+}
+
+/* пары «подпись — значение» столбиком (панель результатов исследования) */
+/* кадр 12: пары «что — как» набраны одним кеглем 24/32 белым,
+   шаг между парами 26 px */
+#sec-story .sc-defs { margin-top: 26px; }
+#sec-story .sc-def { margin-top: 26px; }
+#sec-story .sc-def:first-child { margin-top: 0; }
+#sec-story .sc-def-k,
+#sec-story .sc-def-v {
+  font-size: 24px;
+  font-weight: 300;
+  line-height: 32px;
+  color: var(--sc-text);
+}
+
+/* абзацы с жирным зачином (панель «Дальнейшее использование») */
+#sec-story .sc-lead {
+  margin: 26px 0 0;
+  /* переносы внутри строки расставлены вручную, как в кадре 12 */
+  white-space: pre-line;
+  font-size: 20px;
+  font-weight: 300;
+  line-height: 28px;
+  color: var(--sc-text);
+}
+#sec-story .sc-lead:first-child { margin-top: 0; }
+#sec-story .sc-lead b {
+  font-weight: 700;
+  color: var(--sc-text);
+}
+
+/* ------------------------- плитки-кнопки -------------------------
+   Сетка выбора: содержание элементов на почве, направления
+   исследования семян, показатели качества зерна. Одна и та же
+   плитка, разница только в сетке и в том, есть ли иконка. */
+
+#sec-story .sc-grid {
+  display: grid;
+  gap: 16px;
+}
+#sec-story .sc-panel .sc-grid { margin-top: 26px; }
+
+#sec-story .sc-pick {
+  display: flex;
+  align-items: center;
+  padding: 0 18px;
+  min-height: 80px;
+  border-radius: var(--sc-r-btn);
+  background: var(--sc-dark);
+  -webkit-backdrop-filter: var(--sc-btn-blur);
+  backdrop-filter: var(--sc-btn-blur);
+  box-shadow: var(--sc-btn-glow);
+  color: var(--sc-text);
+  font-family: var(--body);
+  font-size: 22px;
+  font-weight: 400;
+  line-height: 28px;
+  text-align: center;
+  transition: background .18s ease, box-shadow .18s ease;
+}
+/* плитки выбора элемента (кадр 05): кегль 24/32, высота 80 */
+#sec-story .sc-grid.is-mid .sc-pick {
+  justify-content: center;
+  /* в кадре отступ 16 и текст не переносится: длинное слово («Кобальт»)
+     просто занимает плитку целиком, ширина плиток остаётся равной */
+  padding: 0 16px;
+  white-space: nowrap;
+  font-size: 24px;
+  font-weight: 300;
+  line-height: 32px;
+}
+/* Высокая плитка с подписью слева (показатели качества зерна, кадр 11):
+   сетка 824x228 — плитка 112 в высоту, отступ 16, текст Regular 20/24,
+   зазоры 4 по вертикали и 2 по горизонтали. С правкой 21.09 плиток
+   стало восемь в четыре столбца, поэтому они уже прежнего: отступ
+   и кегль уменьшены, чтобы «Стекловидность» и «Тяжелые металлы»
+   вставали в одну-две строки и не вылезали за плитку. */
+/* сетка показателей лабораторных испытаний, кадр 621:2727 (правка 30.09):
+   790x216, плитки 106 в высоту, отступ 24, текст Light 16/28 */
+#sec-story .sc-grid.is-tall { gap: 4px; }
+#sec-story .sc-grid.is-tall .sc-pick {
+  min-height: 106px;
+  padding: 0 24px;
+  font-size: 16px;
+  font-weight: 300;
+  line-height: 28px;
+  text-align: left;
+  /* «Стекловидность» — длинное слово: без переноса оно обрезалось бы
+     краем плитки */
+  overflow-wrap: anywhere;
+}
+
+#sec-story .sc-pick.is-on {
+  background: var(--sc-pick);
+  box-shadow: var(--sc-pick-glow);
+  color: #FFFFFF;
+}
+
+/* плитка с иконкой: значок сверху, подпись прижата к низу */
+#sec-story .sc-grid.is-ico .sc-pick {
+  flex-direction: column;
+  align-items: flex-start;
+  /* значок сверху, подпись прижата к низу — так в макете */
+  justify-content: space-between;
+  padding: var(--sc-pad);
+  min-height: 171px;
+  border-radius: var(--sc-r);
+  background: var(--sc-glass);
+  box-shadow: none;
+  text-align: left;
+  font-size: 14px;
+  line-height: 19.6px;
+  color: var(--sc-muted);
+}
+/* нижняя плитка во всю ширину: подпись в одну строку, в кадре она 146 px */
+#sec-story .sc-grid.is-ico .sc-pick:last-child:nth-child(odd) { min-height: 146px; }
+#sec-story .sc-grid.is-ico .sc-pick.is-on {
+  background: var(--sc-pick);
+  box-shadow: var(--sc-pick-glow);
+}
+#sec-story .sc-pick-ico {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 41px;
+  height: 41px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .05);
+}
+#sec-story .sc-pick-ico img { display: block; width: 25px; height: 25px; }
+#sec-story .sc-pick.is-on .sc-pick-ico { background: rgba(255, 255, 255, .20); }
+
+/* ---------------------------- ползунок ----------------------------
+   Тонкая дорожка, круглая ручка, подписи по краям. Тянут за прозрачный
+   системный ползунок поверх — так работает и мышью, и пальцем. */
+
+#sec-story .sc-slider { margin-top: 26px; }
+
+#sec-story .sc-slider-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 24px;
+  font-size: 20px;
+  font-weight: 300;
+  line-height: 30px;
+  color: var(--sc-text);
+}
+#sec-story .sc-slider-unit { color: var(--sc-muted); }
+
+#sec-story .sc-track {
+  position: relative;
+  height: 28px;
+  margin-top: 0;
+}
+#sec-story .sc-rail {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 10px;
+  height: 8px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, .20);
+}
+#sec-story .sc-fill {
+  position: absolute;
+  left: 0;
+  top: 10px;
+  height: 8px;
+  border-radius: 16px;
+  background: var(--sc-gold);
+}
+#sec-story .sc-knob {
+  position: absolute;
+  top: 0;
+  width: 28px;
+  height: 28px;
+  margin-left: -14px;
+  border-radius: 50%;
+  background: var(--sc-gold);
+}
+#sec-story .sc-range {
+  position: absolute;
+  inset: -12px 0;
+  width: 100%;
+  opacity: 0;
+  -webkit-appearance: none;
+  appearance: none;
+  background: none;
+}
+#sec-story .sc-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 44px;
+  height: 44px;
+}
+
+#sec-story .sc-ends {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 0;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 19.6px;
+  color: #AEAEAE;
+}
+
+/* ------------------------ шкала показателя ------------------------
+   Символ элемента крупно, рядом формула, под ними дорожка: зелёная
+   зона до норматива, красная за ним, ручка — текущая концентрация. */
+
+/* В кадре 05 блок шкалы стоит через зазор панели 26 от заголовка. */
+#sec-story .sc-gauge { margin-top: 26px; }
+
+#sec-story .sc-gauge-head {
+  display: flex;
+  align-items: flex-end;
+  gap: 16px;
+}
+/* Символ элемента: в кадре Inter Light 96/96 с обрезкой рамки по
+   прописной букве (text-box-trim). В CSS та же рамка получается,
+   если задать интерлиньяж по высоте прописной: 96 x 0,7275 = 70.
+   Формула рядом — Regular 32, её рамка 32 x 0,7275 = 23,3. */
+#sec-story .sc-gauge-sym {
+  font-size: 96px;
+  font-weight: 300;
+  line-height: 70px;
+  color: var(--sc-gold);
+}
+#sec-story .sc-gauge-f {
+  font-size: 32px;
+  font-weight: 400;
+  line-height: 23.3px;
+  color: var(--sc-muted);
+}
+
+/* дорожка: 8 px, зазор 26 сверху и 8 до подписей — как в кадре */
+#sec-story .sc-gauge .sc-track { margin-top: 26px; height: 8px; }
+#sec-story .sc-gauge .sc-rail {
+  top: 0;
+  background: linear-gradient(90deg, var(--sc-ok) 0 76%, var(--sc-bad) 76% 100%);
+}
+#sec-story .sc-gauge .sc-knob {
+  top: -8.5px;
+  width: 25px;
+  height: 25px;
+  margin-left: -12.5px;
+  background: var(--sc-ok);
+  box-shadow: 0 0 0 3px rgba(23, 37, 44, .55);
+}
+#sec-story .sc-gauge .sc-ends { margin-top: 8px; }
+#sec-story .sc-gauge.is-bad .sc-knob { background: var(--sc-bad); }
+
+/* --------------------------- плашка-статус --------------------------- */
+
+/* Кадр 05: плашка 125 px с текстом по центру, радиус 32, кегль 24/28 Light. */
+#sec-story .sc-status {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 125px;
+  padding: 24px var(--sc-pad);
+  border-radius: var(--sc-r-btn);
+  background: var(--sc-ok-bg);
+  -webkit-backdrop-filter: var(--sc-blur);
+  backdrop-filter: var(--sc-blur);
+  box-shadow: inset 0 0 4px rgba(209, 255, 249, .25),
+    inset 0 0 35px rgba(60, 207, 114, .35);
+  color: var(--sc-ok-text);
+  font-size: 24px;
+  font-weight: 300;
+  line-height: 28px;
+}
+#sec-story .sc-status.is-bad {
+  background: var(--sc-bad-bg);
+  box-shadow: inset 0 0 0 1px var(--sc-bad-line);
+  color: var(--sc-bad-text);
+}
+#sec-story .sc-status-m { flex: none; }
+
+/* ------------------------ карточки-картинки ------------------------
+   Выбор питания для почвы: снимок, подпись и золотая рамка с галочкой
+   у выбранной карточки. */
+
+#sec-story .sc-cards2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+#sec-story .sc-card2 {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 8px 8px 20px;
+  border-radius: 32px;
+  background: var(--sc-glass);
+  -webkit-backdrop-filter: var(--sc-blur);
+  backdrop-filter: var(--sc-blur);
+  box-shadow: inset 0 0 0 1px var(--sc-glass-line);
+  color: var(--sc-text);
+  font-family: var(--body);
+  transition: box-shadow .18s ease;
+}
+#sec-story .sc-card2.is-on {
+  box-shadow: inset 0 0 0 1px #D59229;
+}
+#sec-story .sc-card2-pic {
+  flex: none;
+  height: 186px;
+  border-radius: 28px;
+  overflow: hidden;
+}
+#sec-story .sc-card2-pic img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+#sec-story .sc-card2-name {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 0 8px;
+  /* строки подписи разбиты вручную, как в кадре, и не переносятся */
+  white-space: pre;
+  font-size: 24px;
+  font-weight: 300;
+  line-height: 32px;
+  text-align: center;
+}
+#sec-story .sc-card2-ok {
+  position: absolute;
+  right: 25px;
+  top: 23px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 29px;
+  height: 29px;
+  border-radius: 50%;
+  background: #D59229;
+  color: #000;
+  font-size: 20px;
+}
+
+/* --------------------- радио-метка на сцене ---------------------
+   Кружок и подпись на тёмной плашке поверх объекта сцены. */
+
+#sec-story .sc-radio {
+  position: absolute;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  height: 64px;
+  padding: 0 32px;
+  border-radius: 16px;
+  /* по кадру 08: плашка #17252C с тонкой светлой обводкой; у выбранной
+     сверху лежит светлая заливка 10 % и обводка ярче */
+  background: #17252C;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .2);
+  -webkit-backdrop-filter: blur(24px);
+  backdrop-filter: blur(24px);
+  color: var(--sc-text);
+  font-family: var(--body);
+  font-size: 24px;
+  font-weight: 300;
+  line-height: 32px;
+  white-space: nowrap;
+  transition: background .18s ease;
+}
+#sec-story .sc-radio.is-on {
+  background: linear-gradient(0deg, rgba(246, 246, 246, .1), rgba(246, 246, 246, .1)), #17252C;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .7);
+}
+#sec-story .sc-radio-d {
+  flex: none;
+  position: relative;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .72);
+}
+#sec-story .sc-radio.is-on .sc-radio-d::after {
+  content: '';
+  position: absolute;
+  /* в кадре точка внутри кольца мелкая — около 8 px */
+  inset: 8px;
+  border-radius: 50%;
+  background: #FFFFFF;
+}
+
+/* --------------------- плавающие блоки на сцене ---------------------
+   Панель или кнопки, поставленные по координатам кадра: карточка
+   выбранной области, подсказка с кнопками, сетка показателей. */
+
+#sec-story .sc-box {
+  position: absolute;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sc-gap);
+}
+/* единственная кнопка в коробке занимает её целиком: высоту задаёт
+   коробка (в кадре 09 кнопки 128 px, а не обычные 108) */
+#sec-story .sc-box > .sc-btn:only-child { height: 100%; }
+/* панель в коробке с заданной высотой тянется на всю её высоту */
+#sec-story .sc-box > .sc-panel:only-child { flex: 1; }
+#sec-story .sc-box.is-row { flex-direction: row; }
+#sec-story .sc-box.is-row > * { flex: 1; height: 100%; }
+
+/* мелкая подпись прямо на сцене (у зерна) */
+#sec-story .sc-cap {
+  position: absolute;
+  z-index: 4;
+  font-size: 20px;
+  font-weight: 300;
+  line-height: 28px;
+  color: var(--sc-muted);
+}
+
+/* делитель на предметном снимке: тонкая линия и круглая ручка */
+/* Линия и ручка касаний не ловят: они лежат поверх шторки отдельным
+   элементом, и без этого палец на ручке не двигал шторку — тянуть
+   получалось за картинку, но не за саму ручку. Теперь касание проходит
+   к шторке под ними. */
+#sec-story .sc-split {
+  position: absolute;
+  z-index: 4;
+  width: 1px;
+  background: rgba(255, 255, 255, .30);
+  pointer-events: none;
+}
+#sec-story .sc-split i {
+  position: absolute;
+  left: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  margin: -15px 0 0 -15px;
+  border-radius: 50%;
+  background: #F4F6F5;
+  color: #22303A;
+  font-size: 13px;
+  font-style: normal;
+}
+
+/* картинка сцены, поставленная по координатам кадра */
+#sec-story .sc-fig {
+  position: absolute;
+  z-index: 2;
+}
+#sec-story .sc-fig img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+/* --------------------- поиск сорняков (экран 9) ---------------------
+   Цели не видно, пока её не нашли: по касанию появляется кольцо
+   и подпись. Обзор с БПЛА подсвечивает все сразу. */
+
+#sec-story .sc-weed {
+  position: absolute;
+  z-index: 4;
+  width: 96px;
+  height: 96px;
+  margin: -48px 0 0 -48px;
+  border-radius: 50%;
+  background: none;
+}
+#sec-story .sc-weed i {
+  position: absolute;
+  inset: 22px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 2px rgba(120, 225, 170, 0);
+  transition: box-shadow .25s ease;
+}
+#sec-story .sc-weed.is-found i {
+  box-shadow: 0 0 0 2px rgba(120, 225, 170, .85),
+    0 0 26px rgba(90, 210, 150, .45);
+}
+#sec-story .sc-weed b {
+  position: absolute;
+  left: 50%;
+  top: -10px;
+  padding: 4px 14px;
+  border-radius: 999px;
+  background: rgba(20, 60, 46, .88);
+  color: #8FE3B6;
+  font-size: 16px;
+  font-weight: 400;
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateX(-50%);
+  transition: opacity .25s ease;
+}
+#sec-story .sc-weed.is-found b { opacity: 1; }
+
+/* счётчик найденных: обычно отдельной подписью над подсказкой */
+#sec-story .sc-cap.sc-count { margin-top: 0; }
+
+
+#sec-story .sc-count {
+  margin-top: 10px;
+  font-weight: 400;
+  font-size: 18px;
+  line-height: 24px;
+  color: var(--sc-dim);
+}
+#sec-story .sc-count.is-done { color: var(--sc-ok-text); }
+/* все доступные метки найдены, но условие просит больше (амброзия
+   полыннолистная на экране 09: два куста нарисовано, найти просят три) —
+   отдельный, предупреждающий тон вместо «успешного» зелёного is-done */
+#sec-story .sc-count.is-partial { color: #E3C182; }
+
+/* ------------- вращение и сканирование зерна (экраны 11–12) -------------
+   Правка заказчика 29.09. Своего слоя с одним зерном в кадрах нет —
+   зерно нарисовано прямо в кадре сцены целиком, поэтому средствами CSS
+   вращаем и сканируем всю картинку: на ровном тёмном фоне кадра это
+   смотрится как единый объект. Ничего, кроме CSS-анимаций, не подключали. */
+#sec-story .sc-scene.is-grain-anim { perspective: 1600px; }
+#sec-story .sc-scene img.is-grain-spin {
+  transform-style: preserve-3d;
+  backface-visibility: visible;
+  animation: sc-grain-spin 14s linear infinite;
+}
+@keyframes sc-grain-spin {
+  from { transform: rotateY(0deg); }
+  to   { transform: rotateY(360deg); }
+}
+/* полоса «сканирования»: проходит сверху вниз и обратно поверх зерна */
+#sec-story .sc-grain-scan {
+  position: absolute;
+  z-index: 3;
+  overflow: hidden;
+  border-radius: 12px;
+  pointer-events: none;
+}
+#sec-story .sc-grain-scan::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 5%;
+  min-height: 10px;
+  background: linear-gradient(180deg,
+    rgba(120, 225, 170, 0) 0%,
+    rgba(140, 255, 205, .85) 50%,
+    rgba(120, 225, 170, 0) 100%);
+  box-shadow: 0 0 24px 6px rgba(120, 225, 170, .45);
+  animation: sc-grain-scanline 4.5s ease-in-out infinite;
+}
+@keyframes sc-grain-scanline {
+  0%   { top: -5%; }
+  50%  { top: 100%; }
+  100% { top: -5%; }
+}
+
+/* ------------------------------- табы -------------------------------
+   Единая нейтральная подложка, выбранный сегмент светлее. Золото
+   в переключателях по киту не используется. */
+
+#sec-story .sc-tabs {
+  display: inline-flex;
+  padding: 6px;
+  border-radius: var(--sc-r-btn);
+  background: var(--sc-dark);
+  -webkit-backdrop-filter: var(--sc-btn-blur);
+  backdrop-filter: var(--sc-btn-blur);
+  box-shadow: var(--sc-btn-glow);
+}
+
+#sec-story .sc-tab {
+  height: 56px;
+  padding: 0 34px;
+  border-radius: 14px;
+  background: none;
+  color: var(--sc-muted);
+  font-family: var(--body);
+  font-size: 20px;
+  font-weight: 400;
+  transition: background .18s ease, color .18s ease;
+}
+#sec-story .sc-tab.is-on {
+  background: var(--sc-pick);
+  box-shadow: var(--sc-pick-glow);
+  color: var(--sc-text);
+}
+
+/* --------------------------- метки на сцене ---------------------------
+   Стеклянный чип с номером и названием объекта. Выбранный светится
+   голубоватым — так в макетах отмечена станция «1 Почва». */
+
+#sec-story .sc-marker {
+  position: absolute;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  height: 65px;
+  /* в кадре 03 у метки отступ 24 */
+  padding: 0 24px;
+  border-radius: var(--sc-r-btn);
+  background: var(--sc-dark);
+  -webkit-backdrop-filter: var(--sc-btn-blur);
+  backdrop-filter: var(--sc-btn-blur);
+  box-shadow: var(--sc-btn-glow);
+  color: var(--sc-text);
+  font-family: var(--body);
+  font-size: 20px;
+  font-weight: 400;
+  white-space: nowrap;
+  transition: background .18s ease, box-shadow .18s ease;
+}
+
+#sec-story .sc-marker-n {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .10);
+  font-size: 24px;
+  font-weight: 400;
+  color: var(--sc-text);
+}
+
+#sec-story .sc-marker.is-on {
+  background: var(--sc-pick);
+  box-shadow: var(--sc-pick-glow);
+}
+
+/* чипы продуктов на столе (кадр 19): кегль 24/28,8, высота 64,
+   боковые отступы 24, радиус 32 и светлое стекло с размытием 22,5 */
+#sec-story .sc-marker-prod {
+  gap: 16px;
+  height: 64px;
+  padding: 0 24px;
+  border-radius: var(--sc-r-btn);
+  background: var(--sc-glass);
+  -webkit-backdrop-filter: blur(22.5px);
+  backdrop-filter: blur(22.5px);
+  font-size: 24px;
+  line-height: 28.8px;
+}
+
+/* чип с длинной подписью: ширина задана в кадре, текст переносится
+   и чип становится выше (кадр 19 — «Кондитерские изделия», «Гречневая
+   крупа»: ширина 232, вертикальный отступ 8) */
+#sec-story .sc-marker.is-wrap {
+  height: auto;
+  padding: 8px 24px;
+  white-space: normal;
+}
+
+/* чипы кормового маршрута (кадры 16): тот же крупный чип, подпись
+   слева и в две строки, ширина по макету */
+/* В кадре чип ровно 64 в высоту, отступ 24, а подпись стоит
+   в колонке шириной 188 — и в одну, и в две строки. */
+#sec-story .sc-marker-feed {
+  height: 64px;
+  padding: 0 24px;
+  justify-content: flex-start;
+  text-align: left;
+  white-space: pre-line;
+}
+#sec-story .sc-marker-feed .sc-marker-t { width: 188px; }
+
+/* линии между станциями рисуются SVG поверх сцены */
+#sec-story .sc-links {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+}
+#sec-story .sc-links path {
+  fill: none;
+  stroke: rgba(219, 205, 178, .35);
+  stroke-width: 2;
+}
+
+/* ---------------------------- навигация ----------------------------
+   «← Назад» слева снизу, «Вперёд →» справа снизу, обе на расстоянии
+   64 px от краёв. Постоянной боковой колонки в новом дизайне нет. */
+
+#sec-story .sc-nav-back,
+#sec-story .sc-nav-next {
+  position: absolute;
+  bottom: var(--sc-edge);
+  z-index: 5;
+  width: var(--sc-nav-w);
+}
+#sec-story .sc-nav-back { left: var(--sc-edge); }
+#sec-story .sc-nav-next { right: var(--sc-edge); }
+
+/* ---------------- экраны в прежней раскладке ----------------
+   Станции ещё не переверстаны под новый дизайн, но шрифт и цвета
+   они уже берут отсюда. Одна деталь правится сразу: по киту в табах
+   золото не используется, а старый стиль подсвечивал выбранную
+   вкладку золотой заливкой. */
+
+#sec-story .st-tab.is-on {
+  background: rgba(255, 255, 255, .12);
+  color: var(--sc-text);
+  box-shadow: none;
+}
+
+/* ===================================================================
+   Детали экранов второй очереди
+
+   Хранение (девять шагов), развилка маршрутов, продовольственный
+   и кормовой маршруты, экспорт и финал. Порядок разделов: кнопка
+   в панели → пары «название — пояснение» → полоски долей → шаги 01–03
+   → карточка-снимок → плитка со значением → переключатель → выпадающий
+   список → меню шагов → подсказки на сцене → карточки маршрутов →
+   надпись-заглушка → шторка сравнения → окно поверх экрана.
+   =================================================================== */
+
+/* кнопка внутри панели (например «Посмотреть пакет») */
+#sec-story .sc-panel-btn { margin-top: 28px; }
+
+/* пары «название — пояснение» столбиком: сопроводительные документы.
+   Правка заказчика 29.09: список вырос до десяти пунктов и лишился
+   пояснений («без описания к каждому документу»), поэтому строка
+   больше не тянется на фиксированные 96 px — высота по содержимому,
+   а пустая .sc-lead2-v («» вторым элементом пары в EXPORT_DOCS) просто
+   не рисуется и не отъедает место. */
+#sec-story .sc-leads2 { margin-top: 0; }
+#sec-story .sc-lead2 {
+  height: auto;
+  padding: 14px 0;
+}
+#sec-story .sc-lead2-k {
+  font-size: 22px;
+  font-weight: 400;
+  line-height: 27px;
+  color: var(--sc-text);
+}
+#sec-story .sc-lead2-v {
+  margin-top: 8px;
+  font-size: 20px;
+  font-weight: 300;
+  line-height: 28px;
+  color: var(--sc-muted);
+}
+#sec-story .sc-lead2-v:empty { display: none; }
+#sec-story .sc-leads2 + .sc-panel-btn { margin-top: 0; }
+
+/* полоски долей (несоответствия за сезон) ушли вместе с экраном
+   приёмки зерна — правка заказчика 21.09 */
+
+/* шаги 01–03 отдельными плашками (контроль экспорта) */
+/* Шаги экспортного контроля (кадр 20): плашки 134 через 4, отступ 32,
+   зазор 26 от номера до текста. Номер Regular 64/64, название
+   Regular 24/28.8, пояснение Light 20/28 через 8. */
+#sec-story .sc-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+#sec-story .sc-step {
+  display: flex;
+  align-items: flex-start;
+  gap: 26px;
+  height: 134px;
+  padding: var(--sc-pad);
+  border-radius: var(--sc-r);
+  background: var(--sc-glass);
+  -webkit-backdrop-filter: var(--sc-blur);
+  backdrop-filter: var(--sc-blur);
+}
+#sec-story .sc-step.is-on { background: var(--sc-glass); }
+#sec-story .sc-step-n {
+  flex: none;
+  font-size: 64px;
+  font-weight: 400;
+  line-height: 64px;
+  white-space: nowrap;
+  color: var(--sc-text);
+}
+#sec-story .sc-step-t { flex: 1; min-width: 0; }
+#sec-story .sc-step-k {
+  font-size: 24px;
+  font-weight: 400;
+  line-height: 28.8px;
+  color: var(--sc-text);
+}
+#sec-story .sc-step-v {
+  margin-top: 8px;
+  font-size: 20px;
+  font-weight: 300;
+  line-height: 28px;
+  color: var(--sc-muted);
+}
+
+/* карточка с одним снимком: «увеличенный фрагмент» на хранении */
+#sec-story .sc-shot {
+  position: relative;
+  flex: none;
+  border-radius: var(--sc-r);
+  background: var(--sc-glass-soft);
+  overflow: hidden;
+}
+#sec-story .sc-shot img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* кадр, поставленный по координатам выгрузки Figma */
+#sec-story .sc-shot img.is-at { position: absolute; object-fit: fill; }
+
+/* плитка со значением: «Жир 3,2 %» на кормовом маршруте */
+/* Плитки значений кормового маршрута (кадр 17): две по 316 через 4,
+   отступ 32, зазор между строками 26, радиус 24.
+   Название Light 32/38.4, число Regular 42/48, «%» Light 20/28 через 12,
+   пометка Regular 14/19.6. */
+#sec-story .sc-stats { display: flex; gap: 4px; }
+#sec-story .sc-stat {
+  flex: 1;
+  padding: var(--sc-pad);
+  border-radius: var(--sc-r);
+  background: var(--sc-glass);
+  -webkit-backdrop-filter: var(--sc-blur);
+  backdrop-filter: var(--sc-blur);
+}
+#sec-story .sc-stat-k {
+  font-size: 32px;
+  font-weight: 300;
+  line-height: 38.4px;
+  color: var(--sc-text);
+}
+#sec-story .sc-stat-v {
+  margin-top: 26px;
+  font-size: 42px;
+  font-weight: 400;
+  line-height: 48px;
+  color: var(--sc-text);
+}
+#sec-story .sc-stat-u {
+  margin-left: 12px;
+  font-size: 20px;
+  font-weight: 300;
+  line-height: 28px;
+  color: var(--sc-text);
+}
+#sec-story .sc-stat-note {
+  margin-top: 26px;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 19.6px;
+  color: var(--sc-muted);
+}
+
+/* переключатель «До / После» под снимком */
+#sec-story .sc-toggle {
+  display: flex;
+  border-radius: 18px;
+  background: var(--sc-glass-soft);
+  -webkit-backdrop-filter: var(--sc-blur);
+  backdrop-filter: var(--sc-blur);
+  box-shadow: inset 0 0 0 1px var(--sc-glass-line);
+  overflow: hidden;
+}
+#sec-story .sc-toggle-b {
+  flex: 1;
+  height: 66px;
+  background: none;
+  color: var(--sc-muted);
+  font-family: var(--body);
+  font-size: 22px;
+  transition: background .18s ease, color .18s ease;
+}
+#sec-story .sc-toggle-b.is-on {
+  background: rgba(255, 255, 255, .12);
+  color: var(--sc-text);
+}
+
+/* выпадающий выбор страны: плашка и золотая круглая стрелка */
+/* Переключатель страны (кадр 21). В макете общей подложки под пилюлей
+   и кнопкой нет — они лежат прямо на сцене, высота блока 54. Лишняя
+   обёртка со стеклом и отступом 6 делала блок на 12 px выше и подводила
+   его вплотную к плашке «Требования направления» (замечание заказчика
+   «выбор страны перекрывается плашкой»).
+
+   z-index нужен раскрытому списку: без него меню уходило под плашку,
+   которая стоит в колонке следующей. Сейчас блок заглушён и список
+   не раскрывается, но правило пригодится, когда заглушку снимут. */
+#sec-story .sc-select {
+  position: relative;
+  z-index: 3;
+  align-self: flex-start;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+#sec-story .sc-select-head {
+  width: 124px;
+  height: 54px;
+  padding: 0 12px;
+  border-radius: var(--sc-r-btn);
+  background: rgba(246, 246, 246, .01);
+  box-shadow: var(--sc-btn-glow);
+  color: var(--sc-text);
+  font-family: var(--body);
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 19.6px;
+}
+#sec-story .sc-select-go {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 52px;
+  height: 54px;
+  border-radius: 999px;
+  background: var(--sc-gold-bg);
+  box-shadow: var(--sc-gold-glow), inset 0 0 0 1px var(--sc-btn-line);
+}
+/* уголок-стрелка «раскрыть» */
+#sec-story .sc-select-go i {
+  display: block;
+  width: 13px;
+  height: 13px;
+  margin-top: -6px;
+  border-right: 2px solid #FFFFFF;
+  border-bottom: 2px solid #FFFFFF;
+  transform: rotate(45deg);
+}
+#sec-story .sc-select-menu {
+  position: absolute;
+  left: 0;
+  top: 74px;
+  z-index: 2;
+  width: 320px;
+  padding: 8px;
+  border-radius: 20px;
+  background: rgba(24, 38, 44, .92);
+  -webkit-backdrop-filter: var(--sc-blur);
+  backdrop-filter: var(--sc-blur);
+  box-shadow: inset 0 0 0 1px var(--sc-glass-line);
+}
+#sec-story .sc-select-i {
+  display: block;
+  width: 100%;
+  height: 56px;
+  padding: 0 22px;
+  border-radius: 14px;
+  background: none;
+  color: var(--sc-muted);
+  font-family: var(--body);
+  font-size: 20px;
+  text-align: left;
+}
+#sec-story .sc-select-i.is-on {
+  background: rgba(255, 255, 255, .12);
+  color: var(--sc-text);
+}
+
+/* ---------------- список шагов подготовки склада ----------------
+   Четыре шага: название и пояснение. Состояния «пройден» и «текущий»
+   остались от снятого с маршрута интерактива — сейчас все шаги стоят
+   заглушками (.is-wip), но разметка состояний пригодится, если шаги
+   оживят. */
+
+#sec-story .sc-menu {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 4px 0 16px;
+}
+#sec-story .sc-menu-i {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px 24px;
+  border-radius: var(--sc-r-btn);
+  background: var(--sc-dark);
+  -webkit-backdrop-filter: var(--sc-btn-blur);
+  backdrop-filter: var(--sc-btn-blur);
+  box-shadow: var(--sc-btn-glow);
+  color: var(--sc-text);
+  font-family: var(--body);
+  text-align: left;
+  transition: background .18s ease, box-shadow .18s ease;
+}
+#sec-story .sc-menu-t { flex: 1; min-width: 0; }
+#sec-story .sc-menu-k {
+  font-size: 24px;
+  line-height: 28.8px;
+  color: var(--sc-text);
+}
+#sec-story .sc-menu-v {
+  font-size: 14px;
+  line-height: 19.6px;
+  color: var(--sc-muted);
+}
+/* пройденный раздел: зелёная заливка и галочка */
+#sec-story .sc-menu-i.is-done {
+  background: rgba(26, 66, 47, .6);
+  box-shadow: inset 0 0 4px rgba(173, 233, 199, .35),
+    inset 0 0 35px rgba(95, 191, 143, .25);
+}
+#sec-story .sc-menu-ok {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  /* в кадре галочка плотная, как в иконке el:ok-circle */
+  box-shadow: inset 0 0 0 3px var(--sc-ok-text);
+  color: var(--sc-ok-text);
+  font-size: 19px;
+  font-weight: 700;
+}
+#sec-story .sc-menu-i.is-on {
+  background: var(--sc-pick);
+  box-shadow: var(--sc-pick-glow);
+}
+
+/* метка без номера: продукты на столе и кормовой маршрут */
+#sec-story .sc-marker-flat {
+  height: auto;
+  min-height: 48px;
+  padding: 10px 20px;
+  border-radius: var(--sc-r-btn);
+  font-size: 20px;
+  line-height: 28px;
+  white-space: pre-line;
+}
+
+/* ------------------- три карточки маршрута (кадр 15) ------------------- */
+
+#sec-story .sc-picks3 {
+  position: absolute;
+  left: var(--sc-edge);
+  right: var(--sc-edge);
+  top: 230px;
+  height: 654px;
+  z-index: 5;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  grid-template-rows: 654px;
+  gap: 12px;
+}
+#sec-story .sc-pick3 {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+  padding: var(--sc-pad);
+  border-radius: var(--sc-r);
+  background: var(--sc-glass);
+  -webkit-backdrop-filter: var(--sc-blur);
+  backdrop-filter: var(--sc-blur);
+  box-shadow: inset 0 0 0 1px var(--sc-glass-line);
+}
+#sec-story .sc-pick3-t {
+  margin: 0;
+  font-size: 30px;
+  font-weight: 400;
+  line-height: 36px;
+  color: var(--sc-text);
+}
+#sec-story .sc-pick3-p {
+  margin: 12px 0 0;
+  white-space: pre-line;
+  font-size: 20px;
+  line-height: 28px;
+  color: var(--sc-muted);
+}
+/* Снимок заполняет карточку, заголовок и кнопка лежат поверх него —
+   так в макете. */
+#sec-story .sc-pick3-pic {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+#sec-story .sc-pick3-pic img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+#sec-story .sc-pick3-t,
+#sec-story .sc-pick3-p,
+#sec-story .sc-pick3 .sc-btn { position: relative; z-index: 1; }
+#sec-story .sc-pick3 .sc-btn { margin-top: auto; }
+
+/* ------------------------- надпись-заглушка ------------------------- */
+
+#sec-story .sc-hero {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 470px;
+  z-index: 5;
+  font-size: 74px;
+  font-weight: 300;
+  line-height: 80px;
+  letter-spacing: .01em;
+  text-align: center;
+  color: var(--sc-gold);
+}
+
+/* ------------------- заглушка «в разработке» -------------------
+   Правка заказчика 21.09: нерабочий интерактив, блок без визуала
+   и без данных показывается серым, с подписью в правом верхнем углу,
+   и касания не ловит. Класс вешает src/story.js (функция wip),
+   а где именно — задаёт поле wip в справочнике. Класс один на все
+   экраны: когда блоки доделают, заглушки снимаются точечно. */
+
+#sec-story .is-wip {
+  position: relative;
+  filter: grayscale(1);
+  opacity: .6;
+  pointer-events: none;
+}
+/* Подпись стоит в углу блока: на карточках — сверху, поверх снимка,
+   в панелях — снизу, чтобы не налезать на заголовок и текст. */
+#sec-story .is-wip::after {
+  content: 'в разработке';
+  position: absolute;
+  right: 20px;
+  top: 20px;
+  z-index: 2;
+  padding: 4px 14px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, .18);
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 24px;
+  letter-spacing: .01em;
+  white-space: nowrap;
+  color: var(--sc-text);
+}
+/* в панели подпись встаёт отдельной строкой под текстом: место
+   под неё добавляет нижний отступ */
+#sec-story .sc-panel.is-wip { padding-bottom: 76px; }
+#sec-story .sc-panel.is-wip::after { top: auto; bottom: 24px; }
+/* тихая заглушка: блок серый и не нажимается, но подписи на нём нет —
+   она стоит на соседней плашке (переключатель страны на экране 21) */
+#sec-story .is-wip.is-quiet::after { content: none; }
+
+/* шаг подготовки склада невысокий: подпись встаёт посередине справа,
+   иначе она вылезает за верхний край плашки */
+#sec-story .sc-menu-i.is-wip::after { top: 50%; transform: translateY(-50%); }
+/* У кнопки надпись стоит по центру и налезала бы на подпись, а места
+   справа хватает не всегда («Запустить обзор с БПЛА»). Поэтому подпись
+   встаёт отдельной строкой под надписью: кнопка становится колонкой. */
+#sec-story .sc-btn.is-wip {
+  flex-direction: column;
+  gap: 6px;
+}
+#sec-story .sc-btn.is-wip::after {
+  position: static;
+  padding: 2px 14px;
+}
+
+/* --------------------- шторка сравнения (кадр 07) --------------------- */
+
+#sec-story .sc-curtain { touch-action: none; cursor: ew-resize; }
+#sec-story .sc-curtain-l { position: absolute; inset: 0; }
+#sec-story .sc-curtain-l img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+/* кадра здорового зерна дизайнеры не давали: рамка того же размера */
+#sec-story .sc-curtain-l.is-stub {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 60px;
+  border-radius: var(--sc-r);
+  background: rgba(16, 32, 30, .72);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .14);
+  color: var(--sc-dim);
+  font-size: 20px;
+  line-height: 28px;
+  text-align: center;
+}
+
+/* ---------------------- окно поверх экрана ---------------------- */
+
+#sec-story .sc-over {
+  position: absolute;
+  inset: 0;
+  z-index: 9;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(9, 18, 22, .68);
+}
+#sec-story .sc-over-panel {
+  width: 720px;
+  padding: 48px;
+  border-radius: var(--sc-r);
+  background: var(--sc-glass);
+  -webkit-backdrop-filter: var(--sc-blur);
+  backdrop-filter: var(--sc-blur);
+  box-shadow: inset 0 0 0 1px var(--sc-glass-line);
+}
+#sec-story .sc-over-panel .sc-btn { margin-top: 32px; }
+
+/* окно «Пакет документов»: четыре документа, у каждого лист и подпись */
+#sec-story .sc-over-panel.is-docs { width: 1120px; }
+#sec-story .sc-over-panel.is-docs .sc-btn { width: 100%; height: 108px; }
+#sec-story .sc-docs {
+  margin-top: 32px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+#sec-story .sc-doc {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 24px;
+  border-radius: var(--sc-r);
+  background: var(--sc-glass);
+}
+#sec-story .sc-doc-sheet {
+  position: relative;
+  flex: none;
+  width: 96px;
+  height: 128px;
+  padding: 44px 14px 0;
+  border-radius: 8px;
+  background: rgba(246, 246, 246, .12);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .2);
+  overflow: hidden;
+}
+#sec-story .sc-doc-sheet img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+#sec-story .sc-doc-sheet i {
+  display: block;
+  height: 4px;
+  margin-bottom: 10px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, .22);
+}
+#sec-story .sc-doc-sheet i:last-child { width: 60%; }
+#sec-story .sc-doc-n {
+  position: absolute;
+  left: 14px;
+  top: 12px;
+  font-size: 20px;
+  font-weight: 400;
+  line-height: 24px;
+  color: var(--sc-gold);
+}
+#sec-story .sc-doc-k { font-size: 24px; font-weight: 400; line-height: 28.8px; color: var(--sc-text); }
+#sec-story .sc-doc-v { margin-top: 8px; font-size: 20px; font-weight: 300; line-height: 28px; color: var(--sc-muted); }
+
+/* ---------------- статус-плашка: предупреждение и точка ---------------- */
+
+#sec-story .sc-status.is-warn {
+  background: rgba(78, 62, 26, .55);
+  box-shadow: inset 0 0 0 1px rgba(226, 190, 118, .42);
+  color: #E3C182;
+}
+/* вариант с точкой вместо знака — так на кадрах хранения */
+#sec-story .sc-status.is-dot {
+  align-items: center;
+  padding: 24px var(--sc-pad);
+  background: rgba(255, 255, 255, .04);
+  box-shadow: inset 0 0 0 1px rgba(95, 191, 143, .45);
+  font-size: 22px;
+}
+#sec-story .sc-status.is-dot.is-warn {
+  box-shadow: inset 0 0 0 1px rgba(226, 190, 118, .5);
+}
+#sec-story .sc-status.is-dot .sc-status-m {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+/* ---------------- табы новой раскладки: ровные столбцы ---------------- */
+
+#sec-story .sc-tabs-slot .sc-tabs {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  width: 1040px;
+  padding: 4px;
+  border-radius: 20px;
+}
+#sec-story .sc-tabs-slot .sc-tab {
+  height: 56px;
+  padding: 0 12px;
+  border-radius: 16px;
+}
+
+/* ползунок во всю ширину панели и подписи по делениям */
+#sec-story .sc-panel.is-slim { padding: var(--sc-pad); }
+/* Кадры 16-*: блок ползунка 644x100 — подпись Regular 24/28.8, зазор 16,
+   дорожка 6 px с ручкой 32, снизу строка 32 с подписями Light 20/28. */
+#sec-story .sc-slider.is-wide { margin-top: 0; }
+#sec-story .sc-slider.is-wide .sc-slider-top {
+  font-size: 24px;
+  font-weight: 400;
+  line-height: 28.8px;
+}
+#sec-story .sc-slider.is-wide .sc-track { margin-top: 16px; height: 6px; }
+#sec-story .sc-slider.is-wide .sc-rail,
+#sec-story .sc-slider.is-wide .sc-fill { top: 0; height: 6px; }
+#sec-story .sc-slider.is-wide .sc-knob {
+  top: -13px;
+  width: 32px;
+  height: 32px;
+  margin-left: -16px;
+}
+#sec-story .sc-slider.is-wide .sc-ends {
+  margin-top: 16px;
+  height: 32px;
+  font-size: 20px;
+  font-weight: 300;
+  line-height: 28px;
+}
+/* в кадрах 16 все подписи под дорожкой одного тона — активную не светлим */
+#sec-story .sc-ends span.is-on { color: inherit; }
+
+/* ---------------- панель ключевых показателей (Центр) ----------------
+   Заголовок мельче обычного, строки — плашка с номером и плашка
+   со значением, как в выгрузке Figma. */
+
+#sec-story .sc-panel.is-metrics .sc-panel-t {
+  font-size: 22px;
+  line-height: 28.6px;
+}
+#sec-story .sc-panel.is-metrics .sc-rows { margin-top: 6px; gap: 4px; }  /* в кадре между заголовком и строками 6 px: панель ровно 251 */
+#sec-story .sc-panel.is-metrics .sc-row {
+  gap: 4px;
+  height: 48px;
+  padding: 0;
+  background: none;
+}
+#sec-story .sc-panel.is-metrics .sc-row-n {
+  width: 51px;
+  height: 48px;
+  line-height: 48px;
+  border-radius: 16px;
+  background: var(--sc-glass);
+  font-size: 14px;
+}
+#sec-story .sc-panel.is-metrics .sc-row-k {
+  height: 48px;
+  padding: 0 0 0 18px;
+  border-radius: 16px 0 0 16px;
+  background: var(--sc-glass);
+  line-height: 48px;
+  font-size: 14px;
+}
+#sec-story .sc-panel.is-metrics .sc-row-v {
+  height: 48px;
+  padding: 0 18px 0 0;
+  border-radius: 0 16px 16px 0;
+  background: var(--sc-glass);
+  line-height: 48px;
+  font-size: 14px;
+  font-weight: 400;
+}
+
+/* --------- слой-подсветка на сцене (пол, решётка, поток воздуха) --------- */
+
+#sec-story .sc-mark {
+  position: absolute;
+  z-index: 3;
+  pointer-events: none;
+}
+#sec-story .sc-mark img { display: block; width: 100%; height: 100%; }
+
+/* ------------- станция 4: касания и подсказки на ангаре -------------
+   Правка 30.09, кадры 623:3644 и 623:3677. */
+
+/* «Горячее» место: решётка вентиляции и пол под таблетку. В покое
+   прозрачное — подсветку нарисовали дизайнеры (svg-слои .sc-mark);
+   закрытая решётка обводится золотом. */
+#sec-story .sc-spot {
+  position: absolute;
+  z-index: 4;
+  border-radius: 12px;
+  background: none;
+  box-shadow: inset 0 0 0 2px rgba(221, 193, 149, 0);
+  transition: box-shadow .2s ease;
+}
+#sec-story .sc-spot.is-on {
+  box-shadow: inset 0 0 0 2px rgba(240, 214, 160, .9),
+    0 0 28px rgba(226, 190, 118, .45);
+}
+
+/* метка на ангаре (шаг осмотра): номер и название, голубое стекло */
+#sec-story .sc-focus {
+  position: absolute;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  height: 64px;
+  padding: 0 24px;
+  border-radius: 32px;
+  background: var(--sc-pick);
+  -webkit-backdrop-filter: var(--sc-btn-blur);
+  backdrop-filter: var(--sc-btn-blur);
+  box-shadow: var(--sc-pick-glow);
+  color: var(--sc-text);
+  font-size: 24px;
+  font-weight: 400;
+  line-height: 28.8px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+#sec-story .sc-focus.is-wide {
+  justify-content: flex-start;
+  width: 302px;
+  height: 77px;
+}
+
+/* плашка-подсказка на сцене: «Перенесите предмет сюда» */
+#sec-story .sc-chip {
+  position: absolute;
+  z-index: 4;
+  padding: 12px 16px;
+  border-radius: 16px;
+  background: var(--sc-gold);
+  color: #000;
+  font-size: 20px;
+  font-weight: 300;
+  line-height: 28px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* Таблетка препарата: карточка 101x87 с золотой рамкой, повёрнута
+   на -12.92° — как в кадре. Лежит выше пола, чтобы её можно было
+   взять пальцем; при переносе идёт за пальцем без задержки. */
+#sec-story .sc-item {
+  position: absolute;
+  z-index: 5;
+  box-sizing: border-box;
+  border: 2px solid var(--sc-gold);
+  border-radius: 12px;
+  overflow: hidden;
+  transform: rotate(-12.92deg);
+  transition: transform .25s ease, box-shadow .2s ease;
+  touch-action: none;
+  cursor: grab;
+}
+#sec-story .sc-item img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+#sec-story .sc-item.is-on { box-shadow: 0 0 0 4px rgba(221, 193, 149, .35), 0 0 28px rgba(226, 190, 118, .55); }
+#sec-story .sc-item.is-drag { transition: none; cursor: grabbing; box-shadow: 0 12px 32px rgba(0, 0, 0, .45); }
+#sec-story .sc-item.is-placed { cursor: default; }
+
+/* ------------------------- переключатель «До / После» ------------------------- */
+
+#sec-story .sc-toggle {
+  height: 64px;
+  padding: 4px;
+  border-radius: 16px;
+  background: #172C2A;
+  box-shadow: none;
+}
+#sec-story .sc-toggle-b {
+  height: 56px;
+  border-radius: 16px;
+  font-size: 20px;
+  font-weight: 300;
+  line-height: 28px;
+}
+#sec-story .sc-toggle-b.is-on { background: var(--sc-glass); color: var(--sc-text); }
+
+/* табы продовольственного маршрута: ровные столбцы на тёмной подложке */
+#sec-story .sc-tabs-slot { top: 188px; }
+#sec-story .sc-tabs-slot .sc-tabs {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  width: 1040px;
+  height: 64px;
+  padding: 4px;
+  border-radius: 16px;
+  background: #172C2A;
+  box-shadow: none;
+}
+#sec-story .sc-tabs-slot .sc-tab {
+  height: 56px;
+  padding: 0 12px;
+  border-radius: 16px;
+  font-size: 20px;
+  font-weight: 300;
+}
+#sec-story .sc-tabs-slot .sc-tab.is-on {
+  background: var(--sc-glass);
+  box-shadow: none;
+}
+
+/* надпись-заглушка биотопливного маршрута */
+/* кадр 18: надпись стоит на 541 с интерлиньяжем 48 и без разрядки */
+#sec-story .sc-hero {
+  top: 541px;
+  font-size: 64px;
+  font-weight: 400;
+  line-height: 48px;
+  letter-spacing: normal;
+}
+
+/* --------------------- шторка сравнения: два кадра ---------------------
+   Снизу зерно с внешними повреждениями, сверху целое; верхний слой
+   обрезается по ручке. Оба кадра — прозрачные PNG из выгрузки Figma. */
+
+#sec-story .sc-curtain-l.is-stub {
+  /* если второго кадра нет, заглушка повторяет форму первого:
+     та же картинка, приглушённая, с пометкой */
+  background: none;
+  box-shadow: none;
+}
+
+/* три карточки маршрута: размеры с выгрузки Figma */
+#sec-story .sc-picks3 {
+  top: 230px;
+  height: 654px;
+  gap: 12px;
+}
+#sec-story .sc-pick3-t { font-size: 32px; line-height: 38.4px; }
+#sec-story .sc-pick3-p { margin-top: 16px; font-size: 24px; line-height: 32px; }
+#sec-story .sc-pick3 .sc-btn { height: 108px; }
+
+/* статус-плашка хранения: обычная панель, цветная точка и текст */
+#sec-story .sc-status.is-dot {
+  align-items: center;
+  gap: 16px;
+  padding: 26px var(--sc-pad);
+  border-radius: var(--sc-r);
+  background: var(--sc-glass);
+  box-shadow: none;
+  font-size: 20px;
+  font-weight: 300;
+  line-height: 28px;
+  color: var(--sc-ok-text);
+}
+/* обводка и цвет — из кадров 13-store: жёлтая у «не готов»,
+   салатовая у «готов»; отступ 33, между точкой и текстом 26 */
+#sec-story .sc-status.is-dot {
+  gap: 26px;
+  /* высота плашки хранения — по содержимому (94), а не 125 как в кадре 05 */
+  min-height: 0;
+  padding: 33px;
+  box-shadow: inset 0 0 0 1px rgba(139, 245, 46, .4);
+  color: rgba(139, 245, 46, .6);
+}
+#sec-story .sc-status.is-dot .sc-status-m { width: 11px; height: 11px; }
+#sec-story .sc-status.is-dot.is-warn {
+  box-shadow: inset 0 0 0 1px #f8d166;
+  color: #ddc195;
+}
+
+/* пояснение под снимком на шагах хранения: мельче обычного текста панели */
+#sec-story .sc-panel.is-foot .sc-panel-p {
+  margin: 0;
+  font-size: 20px;
+  line-height: 28px;
+  color: var(--sc-muted);
+}
+
+/* Верхний слой шторки может быть поставлен по координатам кадра
+   (поле at у top). Сейчас оба кадра зерна лежат во весь блок —
+   так половинки совпадают, см. правку 21.09 в story-content.js. */
+#sec-story .sc-curtain-l img.is-at {
+  position: absolute;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+}
+
+/* Кормовой маршрут: заголовки плашек справа («Как получают комбикорм»,
+   «Что проверяют») чуть крупнее обычных 32 — правка заказчика 21.09. */
+#sec-story #view[data-screen="route-feed"] .sc-panel-t {
+  font-size: 36px;
+  line-height: 43.2px;
+}
+
+/* Правки из презентации 30.09: чтение списков и освобождение поля. */
+#sec-story [data-screen="export-2"] .sc-leads2 { max-height: 540px; overflow-y: auto; padding-right: 12px; overscroll-behavior: contain; }
+#sec-story [data-screen="export-2"] .sc-lead2 { margin-top: 22px; }
+#sec-story [data-screen="export-2"] .sc-lead2-k { font-size: 25px; line-height: 34px; }
+#sec-story [data-screen="route-food"] .sc-col.is-right { max-height: 690px; overflow-y: auto; overscroll-behavior: contain; }
+#sec-story .sc-types { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 28px; padding-left: 22px; margin: 22px 0 0; font-size: 22px; line-height: 30px; color: var(--sc-muted); }
+#sec-story [data-screen="route-feed"] .sc-col.is-right { max-height: 610px; overflow-y: auto; overscroll-behavior: contain; }
+#sec-story .sc-marker-feed.is-static { cursor: default; }
+#sec-story .sc-panel.is-technical { height: 610px; overflow-y: auto; overscroll-behavior: contain; }
+#sec-story .sc-panel.is-technical .sc-panel-p { font-size: 25px; line-height: 35px; }
+#sec-story .sc-tech-figure { position: absolute; left: 100px; top: 330px; width: 660px; text-align: center; color: var(--sc-gold); }
+#sec-story .sc-tech-figure svg { width: 500px; height: 500px; fill: rgba(221,193,149,.12); stroke: currentColor; stroke-width: 4; stroke-linejoin: round; }
+#sec-story .sc-tech-caption { font-size: 32px; line-height: 42px; }
+
+#sec-story .is-self-search .sc-count { top: 915px !important; background: rgba(10,25,20,.7); padding: 8px 16px; border-radius: 12px; }
+#sec-story .is-drone-search .sc-weed:not(.is-found) { opacity: 0; pointer-events: none; }
+#sec-story .is-drone-search .sc-scene { --flight-duration: 5.1s; }
+#sec-story .is-scanning .sc-scene .is-obj { animation: sc-drone-flight var(--flight-duration) ease-in-out both; }
+#sec-story .is-scanning .sc-scene::before { content: ''; position: absolute; z-index: 4; left: 580px; top: 300px; width: 700px; height: 390px; pointer-events: none; background: linear-gradient(180deg, transparent 40%, rgba(149,236,214,.35) 50%, transparent 60%); animation: sc-field-scan 1.7s linear 3; }
+@keyframes sc-drone-flight { 0% { transform: translate(0,0) rotate(-4deg); } 33% { transform: translate(370px,-60px) rotate(4deg); } 66% { transform: translate(600px,150px) rotate(-4deg); } 100% { transform: translate(80px,180px); } }
+@keyframes sc-field-scan { from { transform: translateY(-120px); } to { transform: translateY(120px); } }
+#sec-story .sc-over-panel.is-weed-detail { width: 800px; max-height: 950px; overflow-y: auto; }
+#sec-story .is-weed-detail .sc-shot { margin-top: 24px; border-radius: 20px; }
+#sec-story .is-weed-detail .sc-shot img { object-fit: contain; }
+#sec-story [data-screen="quality-2"] .sc-def-v { font-size: 22px; line-height: 30px; }
+
+#sec-story [data-screen="quality-2"] .sc-def-v { white-space: pre-line; }
+#sec-story [data-screen="quality-2"] .sc-scene video { clip-path: none; }
+/* Видимые полосы прокрутки обозначают продолжение текста на стенде. */
+#sec-story .sc-col.is-right, #sec-story .sc-leads2, #sec-story .sc-panel.is-technical { scrollbar-width: auto; scrollbar-color: #ddc195 rgba(255,255,255,.08); }
+#sec-story .sc-col.is-right::-webkit-scrollbar, #sec-story .sc-leads2::-webkit-scrollbar, #sec-story .sc-panel.is-technical::-webkit-scrollbar { width: 12px; display: block; }
+#sec-story .sc-col.is-right::-webkit-scrollbar-track, #sec-story .sc-leads2::-webkit-scrollbar-track, #sec-story .sc-panel.is-technical::-webkit-scrollbar-track { background: rgba(255,255,255,.08); border-radius: 8px; }
+#sec-story .sc-col.is-right::-webkit-scrollbar-thumb, #sec-story .sc-leads2::-webkit-scrollbar-thumb, #sec-story .sc-panel.is-technical::-webkit-scrollbar-thumb { background: #ddc195; border-radius: 8px; }
+#sec-story [data-screen="route-feed"] .sc-panel { padding: 24px; }
+#sec-story [data-screen="route-feed"] .sc-panel-p { font-size: 23px; line-height: 31px; }
+
+#sec-story .sc-scroll-hint { font-size: 19px; line-height: 26px; color: var(--sc-gold); padding: 8px 16px; flex-shrink: 0; }
+#sec-story [data-screen="route-food"] .sc-col.is-right > *, #sec-story [data-screen="route-feed"] .sc-col.is-right > * { flex-shrink: 0; }
+#sec-story [data-screen="route-food"] .sc-col.is-right, #sec-story [data-screen="route-feed"] .sc-col.is-right { padding-right: 14px; }
+
+/* Макеты 02.10: карточки маршрутов и полный отчёт, без замены интерактивов. */
+#sec-story .sc-panel-stack { display: flex; flex-direction: column; gap: 8px; }
+#sec-story .sc-panel-stack.is-animal { gap: 4px; }
+#sec-story .sc-feed-metrics { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 4px; }
+#sec-story .sc-panel.is-feed-metric { padding: 24px; min-height: 184px; }
+#sec-story .sc-panel.is-feed-metric .sc-panel-t { font-size: 20px; line-height: 28px; }
+#sec-story .sc-panel.is-feed-metric .sc-panel-p { font-size: 14px; line-height: 20px; margin-top: 16px; }
+#sec-story #view[data-screen="quality-2"] .sc-panel.is-report { height: 555px; }
+#sec-story #view[data-screen="quality-2"] .sc-panel.is-report .sc-panel-p { font-size: 24px; line-height: 32px; }
+#sec-story #view[data-screen="route-food"] .sc-col.is-right { max-height: 705px; overflow-y: auto; overscroll-behavior: contain; }
+#sec-story #view[data-screen="route-fuel"] .sc-tabs { width: 1040px; }
+#sec-story #view[data-screen="route-fuel"] .sc-marker.is-focus { height: 64px; border-radius: 32px; }
+
+#sec-story #view[data-screen="route-feed"] .sc-col.is-right { max-height: 681px; }
+#sec-story #view[data-screen="route-feed"] .sc-panel.is-slim { padding: 16px 24px; height: 71px; }
+#sec-story #view[data-screen="route-feed"] .sc-panel.is-slim .sc-panel-t { font-size: 32px; line-height: 39px; }
+#sec-story #view[data-screen="route-feed"] .sc-panel.is-feed-metric { box-sizing: border-box; }
+
+#sec-story .sc-panel.is-feed-about .sc-panel-p { font-size: 20px; line-height: 28px; margin-top: 14px; }
+#sec-story .sc-panel.is-feed-metric .sc-panel-p { font-size: 20px; line-height: 24px; margin-top: 12px; }
+#sec-story .sc-panel.is-feed-metric .sc-panel-t { line-height: 24px; }
+#sec-story .sc-feed-metrics .sc-panel:nth-child(n+3) { min-height: 208px; }
+
+/* Заставка: отдельные исходные слои Figma; заголовок остаётся текстом. */
+#sec-story .sc-intro-art { position: absolute; inset: 0; }
+#sec-story .sc-intro-art img { position: absolute; object-fit: fill; }
+
+#sec-story .sc-weed-hit { position: absolute; z-index: 2; border: 0; background: transparent; padding: 0; cursor: pointer; }
+
+#sec-story #view[data-screen="route-feed"] .sc-feed-metrics .sc-panel.is-feed-metric .sc-panel-t { font-size: 20px; line-height: 24px; }
+#sec-story #view[data-screen="route-feed"] .sc-feed-metrics .sc-panel.is-feed-metric .sc-panel-p { font-size: 20px; line-height: 24px; margin-top: 12px; }
+
+/* During manual weed search, keep the field clear and the drone action available. */
+#sec-story #view[data-screen="seed-3"].is-self-search .sc-head,
+#sec-story #view[data-screen="seed-3"].is-self-search .sc-top,
+#sec-story #view[data-screen="seed-3"].is-self-search .sc-col,
+#sec-story #view[data-screen="seed-3"].is-self-search .sc-nav-back,
+#sec-story #view[data-screen="seed-3"].is-self-search .sc-nav-next,
+#sec-story #view[data-screen="seed-3"].is-self-search .sc-box:not(:has([data-action="weedDrone"])) {
+  display: none;
+}
+
+/* Figma 703:1762: complete technical-route descriptions in the right column. */
+#sec-story #view[data-screen="route-fuel"] .sc-col.is-right {
+  left: 1148px;
+  right: auto;
+  width: 722px !important;
+  max-height: 694px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding-right: 0;
+  overscroll-behavior: contain;
+}
+#sec-story .sc-panel-stack.is-technical-panels { width: 708px; max-width: 100%; min-width: 0; }
+#sec-story .is-technical-panels > .sc-panel { flex: none; max-width: 100%; box-sizing: border-box; }
+#sec-story #view[data-screen="route-fuel"] .sc-marker.is-focus {
+  font-size: 24px;
+  line-height: 29px;
+  justify-content: center;
+}
+
+/* Laboratory influence screens, Figma 777:865 and 779:1027. */
+#sec-story .sc-quality-next { display: flex; gap: 20px; height: 106px; }
+#sec-story .sc-quality-next .sc-btn { flex: 1; min-width: 0; height: 106px; }
+#sec-story .sc-quality-influence { inset: 16px; display: block; background: #0c1813; border-radius: 32px; }
+#sec-story .sc-quality-infographic { position: absolute; left: 48px; top: 55px; width: 1793px; height: 946px; object-fit: cover; }
+#sec-story .sc-quality-close { position: absolute; left: 1741px; top: 79px; width: 76px; height: 76px; padding: 24px; border-radius: 999px; display: flex; align-items: center; justify-content: center; }
+#sec-story .sc-quality-close img { flex: none; }
+
+#sec-story .sc-quality-next.has-influence .sc-btn { white-space: pre-line; }

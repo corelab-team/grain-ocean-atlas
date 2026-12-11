@@ -1,0 +1,2488 @@
+/* ===================================================================
+   Страны назначения — экран для сенсорной панели 1920x1080.
+   Тёмное оформление по макету docs/mockup/preview.html.
+   Вся вёрстка сделана в координатах 1920x1080, а контейнер #stage
+   масштабируется под окно (см. src/app.js, fitStage).
+   =================================================================== */
+
+/* ------------------------------ шрифты ------------------------------
+   Локальные woff2 из assets/fonts (Google Fonts, лицензия OFL).
+   Файлы вариативные: одно начертание покрывает весь диапазон весов.
+   Никаких обращений в интернет. */
+
+@font-face {
+  font-family: 'Manrope';
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: block;
+  src: url(../assets/fonts/manrope-cyrillic.woff2) format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: 'Manrope';
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: block;
+  src: url(../assets/fonts/manrope-latin.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+    U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
+    U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: 'Golos Text';
+  font-style: normal;
+  font-weight: 400 900;
+  font-display: block;
+  src: url(../assets/fonts/golos-text-cyrillic.woff2) format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: 'Golos Text';
+  font-style: normal;
+  font-weight: 400 900;
+  font-display: block;
+  src: url(../assets/fonts/golos-text-latin.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+    U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193,
+    U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* ------------------------------ темы ------------------------------
+   Все цвета экрана заданы переменными. :root — синяя тема (navy),
+   она же по умолчанию; зелёная лежит ниже в блоке html.theme-green.
+   Класс theme-<имя> вешает на <html> src/app.js по полю `theme`
+   в config.json или по параметру адреса ?theme=green.
+   Цвета глобуса живут не здесь, а в config.json (themes.<имя>.colors).
+   Как добавить третью тему — см. README, раздел «Темы». */
+
+:root {
+  /* фон и панели */
+  --page-bg: #05070C;
+  --card-bg: #070B14;
+  --card-image: none;
+  --panel: rgba(13, 19, 33, .72);
+  --line: rgba(255, 255, 255, .09);
+  --inset-hi: rgba(255, 255, 255, .06);
+  --vignette: radial-gradient(120% 90% at 50% 45%,
+    rgba(0, 0, 0, 0) 40%, rgba(3, 5, 10, .55) 78%, rgba(3, 5, 10, .92) 100%);
+
+  /* текст */
+  --text: #E9EEF7;
+  --muted: #8E98AC;
+  --strong: #DDE4F0;
+  --hint: #5D6679;
+  --brand: #4E576B;
+  --glabel: #EFE3CB;
+  --num: #FFFFFF;
+  --num2: #EFF3FA;
+  --icon: #C3CBDA;
+
+  /* акцент */
+  --accent: #F2B84B;
+  --accent-soft: rgba(242, 184, 75, .12);
+  --accent-press: rgba(242, 184, 75, .16);
+  --route: #F2B84B;
+  --gold2: #FFD37A;
+
+  /* заголовок экрана */
+  --title: var(--text);
+  --title-size: 40px;
+
+  /* поле поиска */
+  --field-bg: rgba(255, 255, 255, .045);
+  --field-bg-focus: rgba(255, 255, 255, .07);
+  --field-line: rgba(255, 255, 255, .08);
+  --field-line-focus: rgba(242, 184, 75, .35);
+  --field-ph: #6E7789;
+
+  /* линии, плитки, полоски */
+  --hairline: rgba(255, 255, 255, .06);
+  --divider: rgba(255, 255, 255, .08);
+  --scroll-thumb: rgba(255, 255, 255, .12);
+  --row-press: rgba(255, 255, 255, .045);
+  --tile-bg: rgba(255, 255, 255, .035);
+  --tile-line: rgba(255, 255, 255, .07);
+  --bar-track: rgba(255, 255, 255, .07);
+  --bar-fill: linear-gradient(90deg, rgba(242, 184, 75, .55), #F2B84B);
+  --bar-glow: 0 0 12px rgba(242, 184, 75, .55);
+
+  /* кнопка «Начать путь» */
+  --btn-bg: linear-gradient(180deg, #F7C766, #EDAE3C);
+  --btn-bg-press: linear-gradient(180deg, #EDAE3C, #DC9E2E);
+  --btn-fg: #14100A;
+  --btn-shadow: 0 8px 24px rgba(242, 184, 75, .28), inset 0 1px 0 rgba(255, 255, 255, .4);
+
+  /* раскрытая строка списка */
+  --pick-bg: linear-gradient(180deg, rgba(242, 184, 75, .10), rgba(242, 184, 75, .03));
+  --pick-line: rgba(242, 184, 75, .28);
+  --pick-name: #FFF3DD;
+  --pick-value: #D9B978;
+
+  /* таймлайн */
+  --year-dot: #39415A;
+  --year-bar: linear-gradient(180deg, rgba(242, 184, 75, .45), rgba(242, 184, 75, .10));
+  --year-bar-on: linear-gradient(180deg, #FFD37A, rgba(242, 184, 75, .35));
+  --year-fg-on: #12161F;
+  --tl-line: rgba(255, 255, 255, .10);
+
+  /* видео */
+  --video-bg: #04060B;
+  --play-bg: rgba(11, 16, 27, .55);
+  --play-line: rgba(255, 255, 255, .35);
+
+  --mono: 'Manrope', 'Segoe UI', system-ui, sans-serif;
+  --body: 'Golos Text', 'Segoe UI', system-ui, sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--page-bg);
+  color: var(--text);
+  font-family: var(--body);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+button, input { font-family: inherit; color: inherit; }
+button { border: 0; background: none; cursor: pointer; padding: 0; }
+
+/* ------------------------------ каркас ------------------------------ */
+
+/* --------------------- разделы единого приложения ---------------------
+   В app.html три раздела лежат в одном документе, каждый в своей обёртке
+   (#sec-story, #sec-globe, #sec-monitoring). Виден тот, у которого класс
+   is-on; остальные сняты с раскладки, поэтому ничего не рисуют и не ловят
+   касания. Отдельные страницы story.html, index.html и monitoring.html
+   содержат ту же обёртку, только одну и сразу с is-on. */
+
+.sec {
+  position: fixed;
+  inset: 0;
+  display: none;
+}
+.sec.is-on { display: block; }
+
+#stage {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 1920px;
+  height: 1080px;
+  margin: -540px 0 0 -960px;
+  transform-origin: center center;
+}
+
+#card {
+  position: absolute;
+  inset: 0;
+  background-color: var(--card-bg);
+  background-image: var(--card-image);
+  overflow: hidden;
+}
+
+#stars {
+  position: absolute;
+  inset: 0;
+  width: 1920px;
+  height: 1080px;
+  z-index: 0;
+}
+
+#globe {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  z-index: 1;
+  touch-action: none;
+}
+
+/* виньетка: гасит края кадра, глобус остаётся в центре внимания */
+#vignette {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: var(--vignette);
+}
+
+/* подписи стран поверх глобуса (позиции считает src/globe.js) */
+#glabels { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
+
+.glabel {
+  position: absolute;
+  transform: translate(-50%, -140%);
+  font-family: var(--body);
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--glabel);
+  text-shadow: 0 0 6px rgba(0, 0, 0, .95), 0 0 14px rgba(0, 0, 0, .9),
+    0 0 26px rgba(0, 0, 0, .8), 0 1px 3px rgba(0, 0, 0, 1);
+  white-space: nowrap;
+  letter-spacing: .01em;
+  transition: opacity .25s;
+  will-change: transform, opacity;
+}
+.glabel i {
+  display: block;
+  font-style: normal;
+  font-family: var(--mono);
+  font-weight: 600;
+  font-size: 12px;
+  color: var(--accent);
+  letter-spacing: .03em;
+  opacity: .9;
+  margin-top: 1px;
+}
+.glabel.is-port { color: var(--gold2); }
+/* Названия стран при сильном приближении (src/globe.js, updateNames):
+   светлый текст с лёгкой тенью, без плашек — чтобы не спорить с картой.
+   Страны-импортёры выбранного года чуть ярче остальных. */
+.glabel.is-name {
+  font-size: 14px;
+  font-weight: 400;
+  letter-spacing: .02em;
+  color: rgba(233, 238, 230, .72);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, .9), 0 0 8px rgba(0, 0, 0, .55);
+}
+.glabel.is-name.is-imp { font-weight: 500; color: #F5F1E6; }
+
+.panel {
+  position: absolute;
+  z-index: 4;
+  background: var(--panel);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  box-shadow: inset 0 1px 0 var(--inset-hi), 0 24px 60px rgba(0, 0, 0, .45);
+}
+
+.hidden { display: none !important; }
+
+.eyebrow {
+  font-family: var(--body);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.loading {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--card-bg);
+  font-size: 20px;
+  color: var(--muted);
+}
+
+#brand {
+  position: absolute;
+  right: 44px;
+  bottom: 26px;
+  z-index: 4;
+  font-size: 11px;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--brand);
+}
+.state-b #brand { right: 520px; bottom: 44px; }
+
+/* --------------------------- левая панель --------------------------- */
+
+#panel-left {
+  left: 40px;
+  top: 40px;
+  width: 380px;
+  height: 1000px;
+  padding: 28px 24px 22px;
+}
+
+.screen-title {
+  margin: 0 0 10px;
+  font-family: var(--mono);
+  font-size: var(--title-size);
+  line-height: 1.05;
+  font-weight: 700;
+  letter-spacing: -.01em;
+  color: var(--title);
+}
+
+.search {
+  position: relative;
+  height: 46px;
+  margin-top: 22px;
+}
+
+.search input {
+  width: 100%;
+  height: 46px;
+  border: 1px solid var(--field-line);
+  border-radius: 12px;
+  background: var(--field-bg);
+  padding: 0 16px 0 40px;
+  font-size: 14px;
+  color: var(--text);
+  outline: none;
+}
+.search input::placeholder { color: var(--field-ph); }
+.search input:focus {
+  border-color: var(--field-line-focus);
+  background: var(--field-bg-focus);
+}
+.search input::-webkit-search-cancel-button { display: none; }
+
+.search-icon {
+  position: absolute;
+  left: 14px;
+  top: 15px;
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  pointer-events: none;
+}
+
+.country-list {
+  position: absolute;
+  left: 24px;
+  right: 24px;
+  top: 248px;
+  bottom: 62px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+  padding-right: 6px;
+}
+.country-list::-webkit-scrollbar { width: 5px; }
+.country-list::-webkit-scrollbar-thumb {
+  background: var(--scroll-thumb);
+  border-radius: 3px;
+}
+
+.country-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 4px;
+  border-bottom: 1px solid var(--hairline);
+}
+.country-row .nm { font-size: 15px; font-weight: 400; color: var(--strong); }
+.country-row .vl {
+  font-family: var(--mono);
+  font-weight: 500;
+  font-size: 14px;
+  color: var(--muted);
+  white-space: nowrap;
+  flex: none;
+}
+.country-row:active { background: var(--row-press); }
+
+.country-card {
+  margin: 10px 0 12px;
+  padding: 16px;
+  border-radius: 14px;
+  background: var(--pick-bg);
+  border: 1px solid var(--pick-line);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, .35), inset 0 1px 0 rgba(255, 255, 255, .08);
+}
+.country-card .cc-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.country-card .cc-name {
+  font-family: var(--mono);
+  font-weight: 700;
+  font-size: 22px;
+  line-height: 1.15;
+  color: var(--pick-name);
+}
+.country-card .cc-value {
+  font-family: var(--mono);
+  font-weight: 500;
+  font-size: 14px;
+  color: var(--pick-value);
+  margin-top: 3px;
+}
+.country-card .cc-close {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, .14);
+  background: rgba(255, 255, 255, .04);
+  color: #B9C2D2;
+  font-size: 13px;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.btn-primary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  margin-top: 14px;
+  height: 44px;
+  border-radius: 11px;
+  background: var(--btn-bg);
+  color: var(--btn-fg);
+  font-family: var(--body);
+  font-size: 15px;
+  font-weight: 600;
+  box-shadow: var(--btn-shadow);
+}
+.btn-primary svg { width: 16px; height: 12px; fill: none; stroke: var(--btn-fg); stroke-width: 1.6;
+  stroke-linecap: round; stroke-linejoin: round; }
+.btn-primary:active { background: var(--btn-bg-press); }
+
+.list-hint {
+  position: absolute;
+  left: 24px;
+  right: 24px;
+  bottom: 22px;
+  font-size: 12px;
+  color: var(--hint);
+  line-height: 1.4;
+}
+.country-list .list-hint { position: static; margin-top: 18px; }
+
+/* -------------------- правые карточки (сводка / страна) -------------------- */
+
+#panel-summary {
+  right: 40px;
+  top: 40px;
+  width: 360px;
+  padding: 22px 22px 24px;
+}
+
+.box-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  text-align: left;
+  font-family: var(--mono);
+  font-weight: 600;
+  font-size: 15px;
+  color: var(--strong);
+}
+.chevron {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform .22s ease;
+}
+.box.is-collapsed .chevron { transform: rotate(-90deg); }
+.box.is-collapsed .box-body,
+.box.is-collapsed .sum-top-box { display: none; }
+
+.metric { display: flex; align-items: baseline; gap: 8px; margin-top: 16px; }
+.metric-value {
+  font-family: var(--mono);
+  font-weight: 700;
+  font-size: 58px;
+  line-height: 1;
+  letter-spacing: -.02em;
+  color: var(--num);
+  font-variant-numeric: tabular-nums;
+}
+.metric-unit { font-family: var(--mono); font-weight: 600; font-size: 17px; color: var(--accent); }
+.metric-caption { margin-top: 6px; font-size: 13px; color: var(--muted); }
+
+.stat-row { display: flex; gap: 14px; margin-top: 20px; }
+.stat {
+  flex: 1;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--tile-bg);
+  border: 1px solid var(--tile-line);
+}
+.stat b {
+  display: block;
+  font-family: var(--mono);
+  font-weight: 700;
+  font-size: 26px;
+  color: var(--num2);
+  font-variant-numeric: tabular-nums;
+}
+.stat span { display: block; margin-top: 3px; font-size: 11.5px; color: var(--muted); line-height: 1.25; }
+
+.section-title {
+  margin: 22px 0 0;
+  font-family: var(--body);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.top-list { margin-top: 0; }
+.top-row { margin-top: 12px; }
+/* номер направления (1, 2, 3) — только для зелёной темы */
+.top-row .rk { display: none; }
+.top-row .ln {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 14px;
+}
+.top-row .nm { color: var(--strong); }
+.top-row .vl {
+  font-family: var(--mono);
+  font-weight: 600;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  flex: none;
+}
+.top-row .bar {
+  margin-top: 7px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--bar-track);
+  overflow: hidden;
+}
+.top-row .bar i {
+  display: block;
+  height: 100%;
+  border-radius: 2px;
+  background: var(--bar-fill);
+  box-shadow: var(--bar-glow);
+}
+.top-row:active .ln .nm { color: var(--gold2); }
+
+/* --------------------------- карточка страны --------------------------- */
+
+#panel-country {
+  right: 40px;
+  top: 40px;
+  width: 440px;
+  height: 772px;
+  padding: 28px 26px;
+}
+#country-name {
+  display: block;
+  font-family: var(--mono);
+  font-weight: 700;
+  font-size: 46px;
+  line-height: 1.05;
+  margin-top: 8px;
+}
+#panel-country .metric { margin-top: 20px; gap: 9px; }
+#panel-country .metric-value { font-size: 52px; }
+#panel-country .metric-unit { font-size: 16px; }
+
+.rank-row { display: flex; align-items: center; gap: 12px; margin-top: 16px; }
+.rank-row b {
+  font-family: var(--mono);
+  font-weight: 700;
+  font-size: 20px;
+  color: var(--gold2);
+  padding: 7px 14px;
+  border-radius: 10px;
+  background: var(--accent-soft);
+  border: 1px solid var(--pick-line);
+  white-space: nowrap;
+}
+.rank-row span { font-size: 12.5px; color: var(--muted); line-height: 1.3; max-width: 190px; }
+
+.divider { height: 1px; background: var(--divider); margin: 26px 0 18px; }
+
+.product-grid { margin-top: 16px; }
+.product-item {
+  break-inside: avoid;
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--hairline);
+}
+.product-item .pn { font-size: 13.5px; color: var(--strong); }
+.product-item .pv {
+  font-family: var(--mono);
+  font-weight: 500;
+  font-size: 13px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.product-more { margin-top: 12px; font-size: 12px; color: var(--hint); }
+.card-foot { position: absolute; left: 26px; bottom: 26px; }
+
+/* ----------------------------- видео ----------------------------- */
+
+#panel-video {
+  left: 40px;
+  top: 240px;
+  width: 640px;
+  height: 500px;
+  padding: 20px;
+  z-index: 5;
+}
+.video-box {
+  position: relative;
+  width: 600px;
+  height: 392px;
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--video-bg);
+  border: 1px solid var(--tile-line);
+}
+#ship-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: none;
+}
+#panel-video.has-video #ship-video { display: block; }
+#panel-video.has-video .video-fallback { display: none; }
+
+.video-fallback { position: absolute; inset: 0; }
+#video-canvas { display: block; width: 600px; height: 392px; }
+.play-badge {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 82px;
+  height: 82px;
+  border-radius: 50%;
+  background: var(--play-bg);
+  border: 1px solid var(--play-line);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+  box-shadow: 0 10px 40px rgba(0, 0, 0, .5);
+}
+.play-badge svg { width: 34px; height: 34px; margin-left: 4px; fill: rgba(255, 255, 255, .92); }
+
+.video-cap {
+  margin-top: 16px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 14px;
+}
+.video-cap .t {
+  margin-top: 6px;
+  font-family: var(--mono);
+  font-weight: 600;
+  font-size: 19px;
+  color: var(--text);
+}
+
+#facts {
+  position: absolute;
+  left: 40px;
+  top: 758px;
+  width: 640px;
+  z-index: 5;
+  display: flex;
+  gap: 10px;
+}
+.fact {
+  flex: 1;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--panel);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+  border: 1px solid var(--line);
+  box-shadow: inset 0 1px 0 var(--inset-hi);
+}
+.fact .l { font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.fact .v {
+  margin-top: 5px;
+  font-family: var(--mono);
+  font-weight: 600;
+  font-size: 15px;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* --------------------------- таймлайн --------------------------- */
+
+#timeline {
+  left: 546px;
+  right: 452px;
+  bottom: 38px;
+  height: 120px;
+  padding: 16px 26px 12px;
+  z-index: 5;
+}
+#timeline::before {
+  content: "";
+  position: absolute;
+  left: 26px;
+  right: 26px;
+  top: 64px;
+  height: 1px;
+  background: var(--tl-line);
+}
+
+.years {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  height: 100%;
+}
+
+.year-pill {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 74px;
+  height: 100%;
+  justify-content: flex-end;
+}
+.year-pill .mb {
+  width: 16px;
+  border-radius: 3px 3px 0 0;
+  background: var(--year-bar);
+}
+.year-pill .dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--year-dot);
+  margin: 7px 0 8px;
+}
+.year-pill .yr {
+  font-family: var(--mono);
+  font-weight: 600;
+  font-size: 13px;
+  color: var(--muted);
+  padding: 5px 11px;
+  border-radius: 999px;
+  font-variant-numeric: tabular-nums;
+}
+.year-pill.is-active .mb {
+  background: var(--year-bar-on);
+  box-shadow: 0 0 16px rgba(242, 184, 75, .5);
+}
+.year-pill.is-active .dot { background: var(--accent); box-shadow: 0 0 12px rgba(242, 184, 75, .9); }
+.year-pill.is-active .yr {
+  background: var(--accent);
+  color: var(--year-fg-on);
+  font-weight: 700;
+  box-shadow: 0 6px 18px rgba(242, 184, 75, .35);
+}
+
+/* --------------------------- круглые кнопки --------------------------- */
+
+.round-btn {
+  position: absolute;
+  z-index: 5;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: var(--panel);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+  border: 1px solid var(--line);
+  box-shadow: inset 0 1px 0 var(--inset-hi);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.round-btn svg { width: 26px; height: 26px; fill: none; stroke: var(--icon); stroke-width: 1.4; }
+.round-btn:active { background: var(--accent-press); }
+
+#reset-view { left: 462px; bottom: 70px; }
+#reset-view-b { left: 40px; bottom: 38px; }
+
+.ghost-btn {
+  position: absolute;
+  z-index: 5;
+  left: 112px;
+  bottom: 38px;
+  height: 56px;
+  padding: 0 24px;
+  border-radius: 28px;
+  background: var(--panel);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+  border: 1px solid var(--line);
+  box-shadow: inset 0 1px 0 var(--inset-hi);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--body);
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--strong);
+}
+.ghost-btn:active { background: var(--accent-press); color: var(--gold2); }
+
+/* «Главное меню» — возврат в презентацию «Путь зерна» (story.html).
+   Кнопка нужна только на выставочном экране, то есть в зелёной теме:
+   синий прототип живёт сам по себе, презентации рядом с ним нет.
+   На экране «Путь» её тоже не видно — оттуда сперва возвращаются
+   к карте кнопкой «← К карте».
+   Плашка сделана как строка списка стран (белый на 5 %), а высота
+   и уровень — как у пилюли года в таймлайне справа: 48 px, низ 70 px.
+   Поэтому кнопка встаёт с годами в одну строку. */
+#home-btn { display: none; }
+html.theme-green #home-btn {
+  display: flex;
+  left: 60px;
+  bottom: 70px;
+  height: 48px;
+  padding: 0 26px;
+  border-radius: 999px;
+  font-size: 16px;
+  background: rgba(255, 255, 255, .05);
+}
+html.theme-green .state-b #home-btn { display: none; }
+
+/* ------------------ переход между разделами стенда ------------------
+   Чтобы переход не выглядел рывком, поверх всего лежит штора в цвет фона:
+   при уходе она проявляется, когда новый раздел готов — гаснет.
+   Разметка: <div id="page-fade" class="is-on"></div> в конце body.
+   Поведение: в едином приложении app.html — src/shell.js, на отдельных
+   страницах — U.goSection / U.revealPage в src/util.js. */
+
+#page-fade {
+  position: fixed;
+  inset: 0;
+  z-index: 999;
+  background: var(--page-bg);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .34s ease;
+}
+#page-fade.is-on { opacity: 1; pointer-events: auto; }
+
+/* --------------------------- состояния --------------------------- */
+
+.state-b #panel-left,
+.state-b #panel-summary,
+.state-b #timeline,
+.state-b #reset-view { display: none; }
+
+/* --------------------------- подсказка внизу --------------------------- */
+
+/* «Коснитесь страны или маршрута…» по центру над таймлайном.
+   В синей теме её нет — там подсказка стоит под списком стран (#left-hint). */
+#touch-hint {
+  display: none;
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 176px;
+  z-index: 4;
+  text-align: center;
+  font-size: 15px;
+  letter-spacing: .01em;
+  color: var(--muted);
+  pointer-events: none;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, .7);
+}
+.state-b #touch-hint { display: none !important; }
+
+/* =============================== зелёная тема ===============================
+   Тёмный зелёно-бирюзовый фон, стекло панелей в тот же тон, золотая графика.
+   Маршруты и огни городов общие с синей темой и здесь не переопределяются. */
+
+/* Фон в зелёной теме живёт на странице целиком, а сцена 1920x1080 прозрачная:
+   при окне не 16:9 нет ни полос, ни шва по краям сцены. Виньетка тоже здесь.
+
+   Нижний слой — фактура из assets/textures/bg_green.jpg: тёмно-зелёный
+   «мрамор» с прожилками и зерном (рисует tools/make_background.py, картинка
+   бесшовная). Плитка 1024 px: на 1920x1080 она укладывается неполных два
+   раза, поэтому фактура читается пятнами, а не мелкой сеткой. Выше лежат
+   мягкие световые пятна и виньетка — они гасят фактуру к краям кадра.
+   Списки размеров, повторов и позиций идут в том же порядке, что слои. */
+html.theme-green,
+html.theme-green body {
+  background-color: #0A1A18;
+  background-image:
+    radial-gradient(120% 90% at 50% 45%,
+      rgba(0, 0, 0, 0) 42%, rgba(4, 18, 16, .34) 78%, rgba(4, 18, 16, .68) 100%),
+    radial-gradient(72% 58% at 20% 10%, rgba(63, 217, 198, .10), rgba(63, 217, 198, 0) 62%),
+    radial-gradient(60% 52% at 86% 84%, rgba(217, 179, 106, .07), rgba(217, 179, 106, 0) 64%),
+    radial-gradient(96% 86% at 50% 46%, rgba(23, 74, 64, .34), rgba(10, 26, 24, 0) 72%),
+    url(../assets/textures/bg_green.jpg);
+  background-repeat: no-repeat, no-repeat, no-repeat, no-repeat, repeat;
+  background-size: auto, auto, auto, auto, 1024px 1024px;
+  background-position: center, center, center, center, center;
+}
+html.theme-green #card { background: none; }
+html.theme-green #vignette { display: none; }
+
+html.theme-green {
+  --page-bg: #0A1A18;
+  --card-bg: #0A1A18;
+  /* --card-image здесь не нужен: #card в зелёной теме прозрачный,
+     весь фон рисует правило html.theme-green выше */
+
+  /* Плашки по референсу заказчика: без контуров и заметно прозрачнее,
+     чем в синей теме. Все рамки на экране собраны в переменных ниже,
+     поэтому они выключены одним местом — прозрачным цветом, а не
+     нулевой толщиной: разметка и отступы остаются прежними. */
+  --panel: rgba(18, 52, 44, .40);
+  --line: transparent;
+  --inset-hi: transparent;
+  --vignette: radial-gradient(120% 90% at 50% 45%,
+    rgba(0, 0, 0, 0) 40%, rgba(4, 18, 16, .50) 78%, rgba(4, 18, 16, .88) 100%);
+
+  --text: #E9F1EC;
+  --muted: #9FB8AE;
+  --strong: #DCEAE3;
+  --hint: #8FA89E;
+  --brand: #5F7C72;
+  --num: #F2F6F3;
+  --num2: #F2F6F3;
+  --icon: #BFD6CC;
+
+  --accent: #D9B36A;
+  --accent-soft: rgba(217, 179, 106, .12);
+  --accent-press: rgba(217, 179, 106, .18);
+
+  --title: #E4C27A;
+  --title-size: 48px;
+
+  --field-bg: rgba(255, 255, 255, .05);
+  --field-bg-focus: rgba(255, 255, 255, .08);
+  --field-line: transparent;
+  --field-line-focus: transparent;
+  --field-ph: #7E968D;
+
+  --hairline: transparent;
+  --divider: rgba(217, 179, 106, .18);
+  --scroll-thumb: rgba(217, 179, 106, .28);
+  --row-press: rgba(217, 179, 106, .10);
+  --tile-bg: rgba(255, 255, 255, .05);
+  --tile-line: transparent;
+  --bar-track: rgba(255, 255, 255, .07);
+  --bar-fill: linear-gradient(90deg, rgba(217, 179, 106, .55), #E4C27A);
+  --bar-glow: 0 0 12px rgba(217, 179, 106, .45);
+
+  --btn-bg: #D9B36A;
+  --btn-bg-press: #C29B55;
+  --btn-fg: #10231F;
+  --btn-shadow: 0 8px 24px rgba(217, 179, 106, .22), inset 0 1px 0 rgba(255, 255, 255, .28);
+
+  --pick-bg: linear-gradient(180deg, rgba(217, 179, 106, .13), rgba(217, 179, 106, .04));
+  --pick-line: transparent;
+  --pick-name: #F4E7C8;
+  --pick-value: #D9B36A;
+
+  --year-dot: #2C4A42;
+  --year-bar: linear-gradient(180deg, rgba(217, 179, 106, .45), rgba(217, 179, 106, .10));
+  --year-bar-on: linear-gradient(180deg, #E4C27A, rgba(217, 179, 106, .35));
+  --year-fg-on: #10231F;
+  --tl-line: rgba(217, 179, 106, .16);
+
+  --video-bg: #07100E;
+  --play-bg: rgba(12, 32, 28, .55);
+  --play-line: rgba(217, 179, 106, .40);   /* кружок Play — это кнопка, её оставляем */
+}
+
+/* Текст лежит прямо на фоне и на глобусе, а заливка плашек стала прозрачнее,
+   поэтому контраст держит мягкая тень, а не более плотная подложка. */
+html.theme-green .country-row .nm,
+html.theme-green .search input,
+html.theme-green #summary-head,
+html.theme-green .section-title,
+html.theme-green .sum-main .metric-value,
+html.theme-green .sum-main .metric-unit,
+html.theme-green .metric-caption,
+html.theme-green .stat b,
+html.theme-green .stat span,
+html.theme-green .top-row .rk,
+html.theme-green .top-row .ln,
+html.theme-green .year-pill .yr,
+html.theme-green .country-card .cc-name,
+html.theme-green .rank-row span,
+html.theme-green .product-item {
+  text-shadow: 0 1px 3px rgba(0, 0, 0, .55), 0 0 12px rgba(0, 0, 0, .35);
+}
+/* на золотой заливке тень только пачкает буквы */
+html.theme-green .year-pill.is-active .yr,
+html.theme-green .btn-primary { text-shadow: none; }
+
+html.theme-green .screen-title { text-transform: uppercase; letter-spacing: 0; }
+html.theme-green #left-hint { display: none; }
+
+/* --------------------- «Карта» в зелёной теме ---------------------
+   Композиция по референсу заказчика и отличается от синей темы:
+
+   слева   — заголовок, поиск-пилюля и список стран отдельными плашками,
+             общей панели под ними нет;
+   справа  — колонка 530 px из трёх карточек: сводка, топ-3, видео;
+   внизу   — таймлайн с крупными годами-пилюлями, кнопка-глобус справа
+             от него, мини-столбики объёма убраны;
+   глобус  — крупнее и левее, чтобы попасть между колонками
+             (defaultZoom / homeX / homeY в config.json, themes.green.globe).
+
+   Разметка та же, что в синей теме: всё разложено этими правилами. */
+
+/* ---- левая колонка ---- */
+
+html.theme-green #panel-left {
+  left: 60px;
+  top: 40px;
+  width: 380px;
+  height: 1000px;
+  padding: 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+html.theme-green .search { height: 72px; margin-top: 20px; }
+html.theme-green .search input {
+  height: 72px;
+  border-radius: 999px;
+  padding: 0 26px 0 62px;
+  font-size: 17px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+  box-shadow: inset 0 1px 0 var(--inset-hi);
+}
+/* z-index обязателен: у поля backdrop-filter, а он поднимает input
+   на слой позиционированных элементов и без него закрывает лупу */
+html.theme-green .search-icon {
+  left: 28px;
+  top: 26px;
+  z-index: 2;
+  width: 20px;
+  height: 20px;
+  stroke: var(--accent);
+  stroke-width: 1.6;
+}
+
+/* высота кратна шагу строки (44 + 6), поэтому список обрывается
+   ровно по границе плашки, а не посередине названия.
+   Снизу оставлено место под кнопку «Главное меню»: 1000 − 236 − 114 = 650,
+   ровно 13 строк. */
+html.theme-green .country-list {
+  left: 0;
+  right: 0;
+  top: 236px;
+  bottom: 114px;
+  padding-right: 14px;
+  scrollbar-width: thin;
+  scrollbar-color: #D9B36A rgba(217, 179, 106, .12);
+}
+/* тонкая золотисто-зелёная полоса справа от списка */
+html.theme-green .country-list::-webkit-scrollbar { width: 6px; }
+html.theme-green .country-list::-webkit-scrollbar-track {
+  background: rgba(217, 179, 106, .12);
+  border-radius: 3px;
+}
+html.theme-green .country-list::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #E4C27A, #7FB9A4);
+  border-radius: 3px;
+}
+
+/* строка списка — отдельная плашка; backdrop-filter здесь не ставим:
+   строк больше сотни, размытие под каждой заметно роняет кадр */
+html.theme-green .country-row {
+  align-items: center;
+  height: 44px;
+  margin-bottom: 6px;
+  padding: 0 18px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, .05);
+}
+html.theme-green .country-row .nm { font-size: 16px; color: var(--text); }
+html.theme-green .country-row .vl { display: none; }
+
+/* выбранная страна: та же плашка, растянутая в карточку */
+html.theme-green .country-card {
+  margin: 0 0 6px;
+  padding: 14px 16px 16px;
+  border-radius: 14px;
+}
+html.theme-green .country-card .cc-name { font-size: 21px; }
+html.theme-green .btn-primary { margin-top: 12px; height: 44px; border-radius: 999px; }
+
+/* ---- правая колонка: три карточки ---- */
+
+html.theme-green #panel-summary {
+  right: 40px;
+  top: 40px;
+  width: 530px;
+  padding: 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+html.theme-green .sum-main,
+html.theme-green .sum-top-box {
+  background: var(--panel);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  box-shadow: inset 0 1px 0 var(--inset-hi), 0 24px 60px rgba(0, 0, 0, .35);
+}
+html.theme-green .sum-main { height: 244px; padding: 26px 28px; }
+html.theme-green .sum-top-box { height: 258px; margin-top: 16px; padding: 22px 26px; }
+
+/* сводка: крупный светлый заголовок без шеврона, огромное число */
+html.theme-green #summary-head {
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: -.01em;
+  color: var(--text);
+  pointer-events: none;              /* карточка не сворачивается */
+}
+html.theme-green #summary-head .chevron { display: none; }
+
+html.theme-green .sum-main .metric { margin-top: 18px; gap: 10px; }
+html.theme-green .sum-main .metric-value { font-size: 76px; }
+html.theme-green .sum-main .metric-unit { font-size: 20px; }
+html.theme-green .metric-caption { margin-top: 8px; font-size: 15px; }
+
+/* «113 стран-получателей · 5 групп продукции» одной мелкой строкой */
+html.theme-green .stat-row { margin-top: 14px; gap: 24px; align-items: baseline; }
+html.theme-green .stat {
+  flex: none;
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  padding: 0;
+  background: none;
+  border: 0;
+}
+html.theme-green .stat b { display: inline; font-size: 17px; color: var(--accent); }
+html.theme-green .stat span { display: inline; margin: 0; font-size: 13px; }
+
+/* топ-3: номер в плашке слева, плашка с названием и объёмом справа */
+html.theme-green .section-title {
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--text);
+}
+html.theme-green .top-list { margin-top: 12px; }
+html.theme-green .top-row {
+  display: flex;
+  align-items: stretch;
+  gap: 12px;
+  margin-top: 11px;
+}
+html.theme-green .top-row:first-child { margin-top: 0; }
+html.theme-green .top-row .rk {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 50px;
+  height: 50px;
+  border-radius: 14px;
+  background: rgba(217, 179, 106, .16);
+  border: 1px solid var(--pick-line);
+  font-family: var(--mono);
+  font-style: normal;
+  font-weight: 700;
+  font-size: 20px;
+  color: var(--accent);
+}
+html.theme-green .top-row .tr-body {
+  flex: 1;
+  min-width: 0;
+  height: 50px;
+  padding: 9px 16px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, .045);
+  border: 1px solid var(--line);
+}
+html.theme-green .top-row .ln { font-size: 15px; }
+html.theme-green .top-row .bar { margin-top: 7px; height: 4px; border-radius: 2px; }
+
+/* карточка видео: на «Карте» она третья в правой колонке */
+html.theme-green #panel-video {
+  left: auto;
+  right: 40px;
+  top: 574px;
+  width: 530px;
+  height: 360px;
+  padding: 20px;
+  z-index: 4;
+}
+html.theme-green #panel-video .video-box { width: 490px; height: 320px; border-radius: 14px; }
+html.theme-green #panel-video #video-canvas { width: 490px; height: 320px; }
+html.theme-green .video-cap { display: none; }
+
+/* на экране «Путь» карточка возвращается на прежнее место слева */
+html.theme-green .state-b #panel-video {
+  left: 40px;
+  right: auto;
+  top: 240px;
+  width: 640px;
+  height: 500px;
+  z-index: 5;
+}
+html.theme-green .state-b #panel-video .video-box { width: 600px; height: 392px; border-radius: 12px; }
+html.theme-green .state-b #panel-video #video-canvas { width: 600px; height: 392px; }
+html.theme-green .state-b .video-cap { display: flex; }
+
+/* ---- таймлайн и кнопка сброса вида ---- */
+
+html.theme-green #timeline {
+  left: 430px;
+  right: 406px;
+  bottom: 34px;
+  height: 96px;
+  padding: 12px 22px 0;
+  border-radius: 26px;
+}
+html.theme-green #timeline::before { left: 22px; right: 22px; top: 75px; }
+
+html.theme-green .year-pill { width: 78px; justify-content: flex-start; }
+html.theme-green .year-pill .mb { display: none; }   /* мини-столбики объёма */
+html.theme-green .year-pill .yr {
+  order: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 48px;
+  padding: 0;
+  border-radius: 999px;
+  font-size: 17px;
+  color: var(--text);
+  background: rgba(255, 255, 255, .05);
+  border: 1px solid var(--line);
+}
+html.theme-green .year-pill .dot { order: 2; margin: 12px 0 0; }
+html.theme-green .year-pill.is-active .yr {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--year-fg-on);
+  font-weight: 700;
+}
+
+html.theme-green #reset-view { left: auto; right: 334px; bottom: 54px; }
+
+/* ---- подсказка ----
+   На «Карте» её место занял глобус, поэтому она всплывает на пять секунд
+   при запуске и при возврате в аттрактор (src/app.js, flashHint). */
+html.theme-green #touch-hint {
+  display: block;
+  bottom: 146px;
+  opacity: 0;
+  transition: opacity .45s ease;
+}
+html.theme-green #touch-hint.is-on { opacity: 1; }
+
+/* ==================== три кадра «Маршрутов экспорта» ====================
+   Состав, места, размеры, кегли и отступы сняты с кадров фигмы
+   docs/mockup/concept-18-09 (25-globe-intro, 25-globe-map-2025,
+   25-globe-country-a; рядом лежат *.code.txt с числами). Кадры нарисованы
+   в поле 1920x1080 без отступа по краям, у раздела #card тоже inset: 0,
+   поэтому координаты ниже — прямо в координатах кадра.
+
+   Цвета остаются нашими, зелёными: сам шар, фон, заливки плашек и золото
+   из темы не меняются. Из кадров взяты только состав блоков, их места,
+   размеры, кегли, интерлиньяж, отступы и радиусы.
+
+   Кадров три, класс состояния ставит src/ui.js на обёртку #sec-globe:
+
+     is-intro     вход в раздел: два круглых слота и цифры за два года
+     is-map       карта: поиск, топ-10, список стран, новости, годы
+     is-country   выбранная страна: объём, место, продукция
+
+   Правила написаны на обёртку раздела, а не на тему: синий прототип
+   (?theme=navy) получает ту же раскладку в своих цветах. */
+
+/* Набор — тот же Inter, что в презентации и на карте России;
+   @font-face лежит в styles/story-theme.css. */
+#sec-globe,
+#sec-globe button,
+#sec-globe input { font-family: 'Inter', 'Segoe UI', system-ui, sans-serif; }
+
+/* ---------------------------- что видно когда ---------------------------- */
+
+#sec-globe #gl-intro,
+#sec-globe #panel-left,
+#sec-globe #panel-summary,
+#sec-globe #panel-news,
+#sec-globe #panel-country,
+#sec-globe #panel-products,
+#sec-globe #timeline,
+#sec-globe #reset-view,
+#sec-globe #back-map,
+#sec-globe #home-btn { display: none; }
+
+#sec-globe.is-intro #gl-intro { display: block; }
+#sec-globe.is-intro #home-btn { display: flex; }
+
+#sec-globe.is-map #panel-left,
+#sec-globe.is-map #panel-summary,
+#sec-globe.is-map #panel-news,
+#sec-globe.is-map #timeline { display: block; }
+#sec-globe.is-map #reset-view,
+#sec-globe.is-map #home-btn { display: flex; }
+
+#sec-globe.is-country #panel-country,
+#sec-globe.is-country #panel-products,
+#sec-globe.is-country #timeline { display: block; }
+#sec-globe.is-country #back-map,
+#sec-globe.is-country #home-btn { display: flex; }
+
+/* За год без новостей (2014 и 2015 — их нет в документе заказчика)
+   ленту не показываем: пустая панель в кадре ни к чему. */
+#sec-globe.is-map.is-nonews #panel-news { display: none; }
+
+/* Подпись «ЦОК АПК · Государственный мониторинг зерна» осталась от
+   старого прототипа: в кадрах раздела её нет. */
+#sec-globe #brand { display: none; }
+
+/* На входном кадре живая сцена не видна: там два отдельных слота.
+   Канвас остаётся в раскладке, иначе three.js потеряет свой размер. */
+#sec-globe .globe-slot { position: absolute; inset: 0; z-index: 1; }
+#sec-globe.is-intro .globe-slot,
+#sec-globe.is-intro #glabels { opacity: 0; pointer-events: none; }
+#sec-globe .globe-slot { transition: opacity .4s ease; }
+
+/* ------------------------- общий вид плашек -------------------------
+   В кадрах у всех панелей раздела радиус 24 и размытие 35. */
+
+/* Стекло панели: светлая заливка 10 % из кадра ЛЕЖИТ НА ТЁМНОЙ ПОДЛОЖКЕ,
+   а всё, что под панелью, размывается и приглушается (saturate + brightness).
+   Без этого панель над светлой сушей и золотыми дугами выцветает в жёлто-
+   песочную, и белый текст на ней почти не читается. Над космосом цвет
+   совпадает с кадром (примерно rgb(27,29,33)).
+   Заливка — переменная --panel (config.json, themes.navy.colors.panelBg).
+   Рамок и теней у панелей в кадрах нет — снимаем их тоже. */
+#sec-globe .panel {
+  border: 0;
+  border-radius: 24px;
+  box-shadow: none;
+  -webkit-backdrop-filter: blur(35px);
+  backdrop-filter: blur(35px);
+  box-sizing: border-box;
+}
+/* Приглушение того, что под панелью, — только в синей теме: в зелёной
+   свои, более плотные заливки, и трогать её вид не нужно. */
+#sec-globe.theme-navy .panel,
+#sec-globe.theme-navy #panel-left .search {
+  -webkit-backdrop-filter: blur(35px) saturate(.7) brightness(.35);
+  backdrop-filter: blur(35px) saturate(.7) brightness(.35);
+}
+#sec-globe.theme-navy #panel-top5 {
+  -webkit-backdrop-filter: blur(25px) saturate(.7) brightness(.35);
+  backdrop-filter: blur(25px) saturate(.7) brightness(.35);
+}
+
+/* «призрачные» кнопки кадров: «Главное меню» и «← К странам назначения» */
+#sec-globe .ghost-btn {
+  left: auto;
+  right: auto;
+  bottom: auto;
+  gap: 16px;
+  justify-content: center;
+  padding: 0 24px;
+  background: var(--ghost-bg, rgba(15, 40, 28, .2));
+  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
+  border: 0;
+  box-shadow: inset 0 0 4px rgba(255, 255, 255, .25),
+    inset 0 0 35px rgba(255, 255, 255, .15);
+  font-size: 24px;
+  font-weight: 300;
+  line-height: 32px;
+  color: var(--text);
+}
+/* «Главное меню» стоит справа сверху на всех трёх кадрах: на входе
+   и на карте — у правого края (1556), на кадре страны — левее карточки
+   страны (1010). Размер везде один: 300x108. Раскладка общая для обеих
+   тем: два идентификатора в селекторе перебивают старое правило
+   html.theme-green #home-btn. */
+#sec-globe #home-btn {
+  left: 1556px;
+  right: auto;
+  top: 64px;
+  bottom: auto;
+  width: 300px;
+  height: 108px;
+  padding: 0;
+  border-radius: 32px;
+  background: var(--ghost-bg, rgba(15, 40, 28, .2));
+  font-size: 24px;
+  line-height: 32px;
+}
+#sec-globe.is-country #home-btn { left: 1010px; }
+
+/* ---------------------------- заголовок ----------------------------
+   «РОССИЯ-ЖИТНИЦА / МИРА» — один на все три кадра, 64 px, шаг строк
+   57.6 (0.9 от кегля, как в макете). По горизонтали в макете заголовок
+   на входном кадре стоит у отметки 65, на карте и стране — у 32;
+   чтобы он не прыгал при смене кадра, держим одно место на всех трёх. */
+
+#sec-globe #screen-title {
+  position: absolute;
+  left: 64px;
+  top: 63px;
+  z-index: 5;
+  margin: 0;
+  font-family: inherit;
+  font-size: 64px;
+  font-weight: 400;
+  line-height: 57.6px;
+  letter-spacing: 0;
+  text-transform: uppercase;
+  color: #ddc195;
+}
+
+/* ------------------------------- видео -------------------------------
+   Слот показывает ролик, как только в config.json задан путь; пока пути
+   нет, в общем слоте работает сцена three.js, а в круглых — постер. */
+
+#sec-globe .slot-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: none;
+}
+#sec-globe .has-video > .slot-video { display: block; }
+#sec-globe .has-video > canvas,
+#sec-globe .has-video > .orb-tag,
+#sec-globe .has-video > .orb-poster { display: none; }
+
+/* =========================== кадр «Вход» =========================== */
+
+#sec-globe #gl-intro { position: absolute; inset: 0; z-index: 4; }
+
+/* Круглый слот под ролик: в кадре шары диаметром 654 px,
+   центры (616; 574) и (1369; 574). */
+#sec-globe .orb {
+  position: absolute;
+  top: 247px;
+  width: 654px;
+  height: 654px;
+  border-radius: 50%;
+  overflow: hidden;
+  box-shadow: 0 0 80px var(--orb-glow, rgba(79, 230, 210, .10));
+}
+#sec-globe #orb-left { left: 289px; }
+#sec-globe #orb-right { left: 1042px; }
+
+/* Ролик обрезан ровно по шару, но на границе круглой маски остаётся
+   тонкая тёмная кромка — чуть увеличиваем кадр, чтобы её не было. */
+#sec-globe .orb > .slot-video { transform: scale(1.02); }
+
+/* Мягкое кольцо по краю слота в цвет темы: в зелёной — бирюзовое
+   (шар в ролике синий, экран зелёный), в синей — голубой ореол,
+   как в кадрах фигмы. Цвета — в переменных --orb-ring / --orb-glow. */
+#sec-globe .orb::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: 50%;
+  pointer-events: none;
+  box-shadow: inset 0 0 26px var(--orb-ring-soft, rgba(79, 230, 210, .18)),
+              inset 0 0 0 1px var(--orb-ring, rgba(79, 230, 210, .22));
+}
+
+#sec-globe .orb-poster {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* неброская метка: слот ждёт видео */
+#sec-globe .orb-tag {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 26px;
+  text-align: center;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: .18em;
+  color: var(--hint);
+  pointer-events: none;
+}
+
+/* две колонки карточек с цифрами: слева 304 px, справа 274 px */
+#sec-globe .intro-col {
+  position: absolute;
+  top: 672px;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+#sec-globe .i-left { left: 64px; width: 304px; }
+#sec-globe .i-right { left: 1582px; width: 274px; }
+
+#sec-globe .intro-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 26px;
+  padding: 16px;
+  border-radius: 24px;
+}
+/* «Экспорт зерна, 2016» в кадре стоит одной строкой; у Inter она шире,
+   чем у макетного Akkurat, и без запрета переноса ломается пополам */
+#sec-globe #intro-l-cap,
+#sec-globe #intro-r-cap { white-space: nowrap; }
+#sec-globe .intro-cap {
+  font-size: 24px;
+  font-weight: 300;
+  line-height: 32px;
+  color: var(--text);
+}
+/* Строка числа занимает ровно 48 px, как в кадре; сдвиг на 5 px вверх
+   (position/top раскладку не трогает) ставит цифры на высоту кадра —
+   у Inter линия прописных ниже, чем у макетного Akkurat. */
+#sec-globe .intro-val {
+  position: relative;
+  top: -5px;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin: 0;
+}
+#sec-globe .intro-val b {
+  font-family: inherit;
+  font-size: 48px;
+  font-weight: 400;
+  line-height: 48px;
+  letter-spacing: 0;
+  color: var(--num);
+  font-variant-numeric: tabular-nums;
+}
+#sec-globe .intro-val span {
+  font-family: inherit;
+  font-size: 20px;
+  font-weight: 400;
+  line-height: 1;
+  color: var(--text);
+}
+
+/* единственная золотая кнопка экрана */
+#sec-globe #intro-go {
+  position: absolute;
+  left: 50%;
+  top: 908px;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  width: 511px;
+  height: 108px;
+  margin-left: -256px;
+  padding: 0 24px;
+  border: 1px solid rgba(255, 255, 255, .2);
+  border-radius: 999px;
+  box-sizing: border-box;
+  background: #855812;
+  box-shadow: inset 0 0 4px #FFDDA7, inset 0 0 35px #F5D197;
+  font-family: inherit;
+  font-size: 24px;
+  font-weight: 300;
+  line-height: 32px;
+  color: #FFFFFF;
+  cursor: pointer;
+}
+#sec-globe #intro-go:active { background: #6E4810; }
+
+/* пометка под демонстрационными цифрами (служебная, см. ?notes=1) */
+#sec-globe .demo-note {
+  position: absolute;
+  left: 60px;
+  right: 60px;
+  top: 1030px;
+  text-align: center;
+  font-size: 12.5px;
+  color: var(--hint);
+}
+
+/* =========================== кадр «Карта» ===========================
+   Левая колонка: поиск (385x75), «Топ-10 направлений» и список остальных
+   стран; всё вместе — от 258 до 1016 по вертикали. */
+
+#sec-globe #panel-left {
+  left: 64px;
+  top: 258px;
+  right: auto;
+  width: 385px;
+  height: 758px;
+  padding: 0;
+  background: none;
+  border: 0;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+#sec-globe #panel-left .search {
+  position: absolute;
+  left: 0;
+  top: 0;
+  right: auto;
+  display: flex;
+  align-items: center;
+  width: 385px;
+  height: 75px;
+  margin: 0;
+  padding: 0 16px;
+  border-radius: 999px;
+  box-sizing: border-box;
+  border: 0;
+  box-shadow: none;
+  background: var(--panel);
+  -webkit-backdrop-filter: blur(25px);
+  backdrop-filter: blur(25px);
+}
+#sec-globe .search-icon {
+  position: static;
+  flex: none;
+  width: 48px;
+  height: 48px;
+  margin-right: 16px;
+  fill: var(--icon);
+  stroke: none;
+  opacity: .85;
+}
+#sec-globe .search input {
+  flex: 1;
+  min-width: 0;
+  height: 48px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  font-family: inherit;
+  font-size: 24px;
+  font-weight: 300;
+  line-height: 1.2;
+  color: var(--text);
+}
+
+/* Топ-10 и остальные страны образуют одну область прокрутки. Поэтому
+   колесо, тачпад и свайп работают по всей высоте колонки, включая топ-10. */
+#sec-globe .country-scroll {
+  position: absolute;
+  left: 0;
+  top: 90px;
+  width: 385px;
+  height: 668px;
+  padding: 0 12px 0 0;
+  box-sizing: border-box;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* «Топ-10 направлений»: плашка с десятью строками внутри */
+#sec-globe #panel-top5 {
+  position: static;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 373px;
+  padding: 16px;
+  border: 0;
+  border-radius: 16px;
+  box-shadow: none;
+  /* в кадре подложка блока зеленоватая (bg-[rgba(186,240,138,0.2)]);
+     под ней та же тёмная основа, что у остальных панелей */
+  background: linear-gradient(rgba(186, 240, 138, .2), rgba(186, 240, 138, .2)),
+    rgba(8, 12, 22, .45);
+  -webkit-backdrop-filter: blur(25px);
+  backdrop-filter: blur(25px);
+}
+#sec-globe #panel-top5 .section-title {
+  margin: 0;
+  font-family: inherit;
+  font-size: 20px;
+  font-weight: 300;
+  line-height: 28px;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--text);
+}
+#sec-globe .top5-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* строка списка: плашка 44 px с названием страны */
+#sec-globe .country-row,
+#sec-globe .top5-list .country-row {
+  display: flex;
+  align-items: center;
+  flex: none;
+  height: 44px;
+  margin: 0;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 16px;
+  background: rgba(246, 246, 246, .1);
+}
+/* Строки списка «остальные страны» в синей теме — то же тёмное стекло
+   с размытием, что у панелей: иначе сквозь них видны шар и дуги.
+   content-visibility не даёт браузеру считать размытие у строк за краем списка. */
+#sec-globe.theme-navy #country-list .country-row {
+  -webkit-backdrop-filter: blur(25px) saturate(.7) brightness(.35);
+  backdrop-filter: blur(25px) saturate(.7) brightness(.35);
+  content-visibility: auto;
+  contain-intrinsic-size: auto 44px;
+}
+#sec-globe .country-row .nm {
+  /* у Inter линия прописных ниже, чем у макетного Akkurat: без сдвига
+     название страны стоит в плашке на 3 px ниже, чем в кадре */
+  position: relative;
+  top: -3px;
+  font-size: 20px;
+  font-weight: 300;
+  line-height: 28px;
+  color: var(--text);
+}
+#sec-globe .country-row .vl { display: none; }
+
+/* Медаль у строк «Топ-10» (макет от 25.09): значок 18x21 в 2 px от края
+   строки, название начинается с 126 px кадра, как в макете. Цвета сняты
+   с макета: золото, серебро, бронза и приглушённый зеленовато-серый. */
+#sec-globe .top5-list .country-row { justify-content: flex-start; gap: 0; }
+/* в макете 25.09 название в строке «Топ-10» стоит по центру медали —
+   подъём на 3 px, нужный строкам списка, здесь не нужен */
+#sec-globe .top5-list .country-row .nm { top: 0; }
+#sec-globe .medal {
+  flex: none;
+  display: block;
+  width: 18px;
+  height: 21px;
+  margin: 0 10px 0 2px;
+  color: #788C7A;
+}
+#sec-globe .medal-i { display: block; width: 18px; height: 21px; fill: currentColor; }
+#sec-globe .medal.m1 { color: #F8D166; }
+#sec-globe .medal.m2 { color: #DADADA; }
+#sec-globe .medal.m3 { color: #CE8342; }
+
+/* Список остальных стран продолжает топ-10 внутри общего контейнера. */
+#sec-globe.is-map #country-list {
+  position: static;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 373px;
+  height: auto;
+  margin-top: 4px;
+  padding: 0;
+  box-sizing: border-box;
+  overflow: visible;
+}
+/* Полосы прокрутки рисуем сами: нативную Chrome на стенде либо прячет
+   (overlay-полосы macOS), либо рисует по-своему. Свои элементы создаёт
+   src/ui.js (scrollbar), места и размеры — из кадра:
+   список стран  — (441; 348) 8x668, лента новостей — (1836; 446) 8x415.
+   Дорожка rgba(100,140,27,.15), бегунок #43744B, радиус 30. */
+#sec-globe .country-scroll,
+#sec-globe .news-list { scrollbar-width: none; }
+#sec-globe .country-scroll::-webkit-scrollbar,
+#sec-globe .news-list::-webkit-scrollbar { width: 0; height: 0; display: none; }
+
+#sec-globe .sb {
+  position: absolute;
+  z-index: 5;
+  width: 8px;
+  border-radius: 30px;
+  background: var(--sb-track, rgba(100, 140, 27, .15));
+  pointer-events: none;
+}
+#sec-globe .sb > i {
+  position: absolute;
+  left: 0;
+  width: 8px;
+  border-radius: 30px;
+  background: var(--sb-thumb, #43744B);
+}
+#sec-globe .sb.is-off { display: none; }
+#sec-globe #sb-countries { left: 441px; top: 348px; height: 668px; }
+#sec-globe #sb-news { left: 1836px; top: 488px; height: 371px; }
+/* полоса списка продукции — те же координаты, что у #panel-products
+   (left:1325 + width:529 - padding:32 - width полосы:8 = 1814),
+   верх/высота — область .product-grid под шапкой (440; 401), см. там же */
+#sec-globe #sb-products { left: 1814px; top: 440px; height: 401px; }
+#sec-globe:not(.is-map) #sb-countries,
+#sec-globe:not(.is-map) #sb-news { display: none; }
+#sec-globe:not(.is-country) #sb-products { display: none; }
+#sec-globe.is-map.is-nonews #sb-news { display: none; }
+
+/* Пока в поиске что-то набрано, «Топ-10» уходит: его место занимает
+   список найденных стран (класс ставит src/ui.js). */
+#sec-globe.is-searching #panel-top5 { display: none; }
+#sec-globe.is-searching.is-map #country-list { margin-top: 0; }
+
+/* ---- правая колонка: объём за год и лента новостей ---- */
+
+/* В обновлённом макете правая колонка опущена под кнопку «Главное меню»:
+   плашка с объёмом начинается на 188, лента новостей — на 456
+   (макет от 25.09: в плашке добавилась строка «N СТРАН-ИМПОРТЁРОВ»,
+   плашка выросла до 264, лента ужалась до 420). */
+/* Заливку тут приходится назначать заново: старое правило зелёной темы
+   (html.theme-green #panel-summary) снимает фон у всей колонки, а в
+   кадре это цельная тёмная стеклянная панель с радиусом 24. */
+#sec-globe.is-map #panel-summary {
+  left: 1326px;
+  right: auto;
+  top: 188px;
+  width: 530px;
+  height: 264px;
+  padding: 32px;
+  background: var(--panel);
+  border: 0;
+  border-radius: 24px;
+  box-shadow: none;
+  -webkit-backdrop-filter: blur(35px);
+  backdrop-filter: blur(35px);
+}
+/* Внутри плашки сводки лежит .sum-main — в зелёной теме это отдельная
+   карточка со своим фоном, рамкой и тенью. В кадре плашка одна: снимаем
+   у неё всё оформление, иначе поверх панели видна вторая рамка. */
+#sec-globe #panel-summary .sum-main {
+  height: auto;
+  padding: 0;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+/* Сдвиг на 4 px вверх: у Inter линия прописных ниже, чем у макетного
+   Akkurat, и без него заголовок и число стоят ниже, чем в кадре. */
+#sec-globe #summary-head,
+#sec-globe #country-name {
+  display: block;
+  width: 100%;
+  margin: -4px 0 0;
+  font-family: inherit;
+  font-size: 32px;
+  font-weight: 300;
+  line-height: 38.4px;
+  letter-spacing: 0;
+  color: var(--text);
+}
+#sec-globe #country-name { color: #ddc195; }
+/* Год и пометка при нём стоят одной строкой */
+#sec-globe #summary-head { white-space: nowrap; }
+/* «(на 30.06.2026)» рядом с годом: год посчитан не целиком */
+#sec-globe .sum-note {
+  margin-left: 10px;
+  white-space: nowrap;
+  font-size: 16px;
+  font-weight: 300;
+  line-height: 38.4px;
+  color: var(--muted);
+}
+#sec-globe .sum-note:empty { display: none; }
+#sec-globe #panel-summary .metric,
+#sec-globe #panel-country .metric {
+  margin-top: 22px;
+  gap: 10px;
+  align-items: baseline;
+}
+#sec-globe .metric-value {
+  font-family: inherit;
+  font-size: 64px;
+  font-weight: 400;
+  line-height: 1.1;
+  letter-spacing: 0;
+  color: var(--num);
+}
+#sec-globe .metric-unit {
+  font-family: inherit;
+  font-size: 20px;
+  font-weight: 400;
+  color: var(--text);
+}
+#sec-globe .metric-caption {
+  margin-top: 2px;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.4;
+  color: var(--text);
+}
+/* Число стран-импортёров за год — отдельной строкой под «поставлено на
+   экспорт», заглавными, как в макете от 25.09 («124 СТРАНЫ-ИМПОРТЁРА»):
+   23 px, начертание 300, цвет основного текста — кегль подобран по ширине
+   строки в макете (292 px). Узел лежит внутри подписи
+   (разметка не менялась), поэтому строку делает display: block. */
+#sec-globe #panel-summary .metric-caption { display: block; }
+#sec-globe .sum-countries {
+  display: block;
+  margin-top: 24px;
+  white-space: nowrap;
+  font-size: 23px;
+  font-weight: 300;
+  line-height: 28px;
+  text-transform: uppercase;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+#sec-globe .sum-countries:empty { display: none; }
+
+#sec-globe #panel-news {
+  position: absolute;
+  left: 1326px;
+  right: auto;
+  top: 456px;
+  width: 529px;
+  height: 420px;
+  padding: 32px;
+  border-radius: 24px;
+  z-index: 4;
+}
+/* Пункты ленты занимают всю ширину панели за вычетом отступов (465 px);
+   полоса прокрутки лежит поверх правого отступа отдельным элементом. */
+#sec-globe .news-list {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  overflow-y: auto;
+}
+
+/* пункт ленты: номер в плашке, заголовок, круглая кнопка справа */
+#sec-globe .news-item {
+  position: relative;
+  flex: none;
+  margin: 0;
+  padding: 8px;
+  border: 0;
+  border-radius: 16px;
+  background: rgba(246, 246, 246, .1);
+}
+#sec-globe .news-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  width: 100%;
+  padding: 0 43px 0 0;
+  border: 0;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+#sec-globe .news-n {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
+  border: 0;
+  background: rgba(246, 246, 246, .1);
+  font-family: inherit;
+  font-style: normal;
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--text);
+}
+/* колонка справа от номера: заголовок и под ним текст, зазор 6 px */
+#sec-globe .news-c {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+#sec-globe .news-t {
+  display: block;
+  min-width: 0;
+  padding-top: 0;
+  font-family: inherit;
+  font-size: 20px;
+  font-weight: 300;
+  line-height: 28px;
+  color: var(--text);
+  text-shadow: none;
+}
+#sec-globe .news-x {
+  position: absolute;
+  right: 8px;
+  top: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 35px;
+  height: 33px;
+  /* в макете 25.09 кнопка — скруглённый квадрат, значок белый */
+  border-radius: 12px;
+  border: 0;
+  background: rgba(246, 246, 246, .1);
+  font-style: normal;
+  color: #FFFFFF;
+}
+#sec-globe .news-x svg {
+  display: block;
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#sec-globe .news-p {
+  display: block;
+  margin: 0;
+  font-size: 16px;
+  font-weight: 300;
+  line-height: 24px;
+  color: var(--text);
+}
+#sec-globe .news-item.is-off .news-p { display: none; }
+/* у свёрнутого пункта однострочный заголовок стоит по центру номера */
+#sec-globe .news-item.is-off .news-head { align-items: center; }
+
+/* ---- панель годов: 2015–2026, год без данных неактивен ----
+   Общая для кадров «Карта» и «Страна»: 1170x124 на месте из кадра. */
+
+#sec-globe #timeline {
+  left: 686px;
+  right: auto;
+  top: 892px;
+  bottom: auto;
+  width: 1170px;
+  height: 124px;
+  padding: 32px;
+  border-radius: 24px;
+  z-index: 5;
+}
+#sec-globe #timeline::before {
+  left: 32px;
+  right: 32px;
+  top: 95px;
+  height: 1px;
+}
+#sec-globe .years {
+  display: flex;
+  justify-content: flex-start;
+  align-items: flex-start;
+  gap: 4px;
+  height: auto;
+}
+#sec-globe .year-pill {
+  position: relative;
+  flex: none;
+  width: auto;
+  height: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+#sec-globe .year-pill .mb { display: none; }
+#sec-globe .year-pill .yr {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 88px;      /* в кадре чип 88 px: 12 чипов и 11 зазоров по 4 */
+  height: 48px;
+  padding: 0;
+  border-radius: 16px;
+  background: rgba(246, 246, 246, .1);
+  font-family: inherit;
+  font-size: 20px;
+  font-weight: 400;
+  line-height: 28px;
+  letter-spacing: 0;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+  text-shadow: none;
+}
+#sec-globe .year-pill .dot {
+  position: absolute;
+  top: 58px;
+  width: 10px;
+  height: 10px;
+  margin: 0;
+  border-radius: 50%;
+  background: var(--year-dot);
+}
+#sec-globe .year-pill.is-active .yr {
+  background: #EBC669;
+  color: #10231F;
+}
+#sec-globe .year-pill.is-active .dot {
+  background: var(--accent);
+  box-shadow: 0 0 12px rgba(242, 184, 75, .9);
+}
+#sec-globe .year-pill.is-off { opacity: .35; pointer-events: none; }
+
+/* Reset button from Figma 703:2518, beside the main-menu button. */
+#sec-globe #reset-view {
+  left: 1327px;
+  right: auto;
+  top: 64px;
+  bottom: auto;
+  width: 214px;
+  height: 108px;
+  border-radius: 32px;
+  gap: 24px;
+  z-index: 6;
+}
+#sec-globe.is-map #reset-view { display: flex; }
+#sec-globe #reset-view img { flex: 0 0 36px; }
+#sec-globe #reset-view:focus-visible { outline: 2px solid #ddc195; outline-offset: 4px; }
+
+/* ======================== кадр «Страна» ========================
+   Две панели справа: карточка страны (530 px, сверху) и таблица
+   продукции (529x517, под ней). */
+
+#sec-globe.is-country #panel-country {
+  left: 1326px;
+  right: auto;
+  top: 64px;
+  bottom: auto;
+  width: 530px;
+  height: auto;
+  padding: 32px;
+  border-radius: 24px;
+  display: block;
+  overflow: hidden;
+}
+#sec-globe.is-country .rank-row {
+  margin-top: 26px;
+  gap: 10px;
+  align-items: center;
+}
+/* Плашка «N место»: высота 48, но у Inter строка стоит ниже, чем
+   у макетного Akkurat, поэтому отступы сверху и снизу разные. */
+#sec-globe.is-country .rank-row b {
+  display: flex;
+  align-items: center;
+  padding: 3px 16px 13px;
+  border: 0;
+  border-radius: 16px;
+  background: rgba(246, 246, 246, .1);
+  font-family: inherit;
+  font-size: 32px;
+  font-weight: 400;
+  line-height: 32px;
+  color: var(--text);
+}
+#sec-globe.is-country .rank-row span {
+  max-width: 300px;
+  font-size: 20px;
+  font-weight: 400;
+  line-height: 24px;
+  color: var(--text);
+}
+
+#sec-globe #panel-products {
+  position: absolute;
+  left: 1325px;
+  top: 356px;
+  width: 529px;
+  /* высота по содержимому (правка заказчика 25.09): у страны с одним
+     продуктом нет большого пустого блока; самое большее — 517, как в макете */
+  height: auto;
+  max-height: 517px;
+  padding: 32px;
+  border-radius: 24px;
+  z-index: 4;
+  overflow: hidden;
+}
+#sec-globe .prod-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  height: 48px;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 19.6px;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--text);
+}
+#sec-globe #country-more {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 19.6px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+/* Таблица продукции (правка заказчика от 30.09): один столбец, список
+   листается — самое большее 401 px остаётся в панели под шапкой, дальше
+   прокрутка. Полосу рисуем сами тем же способом, что у списка стран и
+   ленты новостей (см. «полосы прокрутки» выше и #sb-products ниже) —
+   значит она листается и пальцем, и колесом без отдельного кода: это
+   обычный overflow-y:auto, тач-скролл даёт сам браузер. Справа зазор
+   padding-right под полосу, чтобы цифра не пряталась под неё. */
+#sec-globe.is-country .product-grid {
+  box-sizing: border-box;
+  margin: 4px 0 0;
+  height: auto;
+  max-height: 401px;
+  padding-right: 18px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: none;
+}
+#sec-globe.is-country .product-grid::-webkit-scrollbar { width: 0; height: 0; display: none; }
+#sec-globe.is-country .product-item {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  height: 33.4px;
+  margin: 0;
+  padding: 0;
+}
+#sec-globe.is-country .product-item .pn {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 19.6px;
+  color: var(--text);
+}
+#sec-globe.is-country .product-item .pv {
+  flex: none;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 300;
+  line-height: 24px;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+
+/* «← К странам назначения» слева внизу */
+#sec-globe.is-country #back-map {
+  left: 64px;
+  right: auto;
+  top: 908px;
+  bottom: auto;
+  width: 480px;
+  height: 108px;
+  padding: 0;
+  border-radius: 32px;
+}
+
+/* кнопка сброса вида на кадре страны не нужна: оттуда возвращаются
+   к списку стран, а вид сбрасывается сам */
+#sec-globe.is-country #reset-view { display: none; }
+
+/* ============ синий раздел «Маршруты экспорта» в app.html ============
+   На стенде презентация и мониторинг остаются зелёными, а раздел
+   глобуса открывается в синей теме — как в кадрах фигмы.
+
+   Устроено так: класс зелёной темы по-прежнему висит на <html> и держит
+   оформление соседних разделов, а обёртка #sec-globe получает свой
+   класс theme-navy (его ставит src/app.js по полю appGlobeTheme
+   в config.json; ?theme=green в адресе возвращает зелёный раздел).
+   Переменные объявлены на обёртке, поэтому дальше <html> они не уходят.
+
+   Раскладка кадров общая для обеих тем — ниже только цвета. Часть
+   переменных (фон, панели, акцент, текст) поверх этих значений ставит
+   src/app.js из config.json, themes.navy.colors. */
+
+#sec-globe.theme-navy {
+  /* фон и панели */
+  --page-bg: #05070C;
+  --card-bg: #070B14;
+  --panel: rgba(13, 19, 33, .72);
+  --line: rgba(255, 255, 255, .09);
+  --inset-hi: rgba(255, 255, 255, .06);
+
+  /* текст */
+  --text: #E9EEF7;
+  --muted: #8E98AC;
+  --strong: #DDE4F0;
+  --hint: #5D6679;
+  --num: #FFFFFF;
+  --num2: #EFF3FA;
+  --icon: #C3CBDA;
+
+  /* акцент и заголовок (в кадрах он золотисто-бежевый) */
+  --accent: #F2B84B;
+  --accent-soft: rgba(242, 184, 75, .12);
+  --accent-press: rgba(242, 184, 75, .16);
+  --title: #DEC08E;          /* золотисто-бежевый заголовок из кадров фигмы */
+
+  /* поле поиска */
+  --field-bg: rgba(255, 255, 255, .045);
+  --field-bg-focus: rgba(255, 255, 255, .07);
+  --field-line: rgba(255, 255, 255, .08);
+  --field-line-focus: rgba(242, 184, 75, .35);
+  --field-ph: #6E7789;
+
+  /* линии, плитки, полоски */
+  --hairline: rgba(255, 255, 255, .06);
+  --divider: rgba(255, 255, 255, .08);
+  --scroll-thumb: rgba(255, 255, 255, .12);
+  --row-press: rgba(255, 255, 255, .045);
+  --tile-bg: rgba(255, 255, 255, .035);
+  --tile-line: rgba(255, 255, 255, .07);
+  --bar-track: rgba(255, 255, 255, .07);
+  --bar-fill: linear-gradient(90deg, rgba(242, 184, 75, .55), #F2B84B);
+  --bar-glow: 0 0 12px rgba(242, 184, 75, .55);
+
+  /* кнопки и раскрытая строка списка */
+  --btn-bg: linear-gradient(180deg, #F7C766, #EDAE3C);
+  --btn-bg-press: linear-gradient(180deg, #EDAE3C, #DC9E2E);
+  --btn-fg: #14100A;
+  --btn-shadow: 0 8px 24px rgba(242, 184, 75, .28), inset 0 1px 0 rgba(255, 255, 255, .4);
+  --pick-bg: linear-gradient(180deg, rgba(242, 184, 75, .10), rgba(242, 184, 75, .03));
+  --pick-line: rgba(242, 184, 75, .28);
+  --pick-name: #FFF3DD;
+  --pick-value: #D9B978;
+
+  /* лента годов */
+  --year-dot: #39415A;
+  --tl-line: rgba(255, 255, 255, .10);
+
+  /* детали раздела: кольцо круглого слота, «призрачные» кнопки,
+     полосы прокрутки списков */
+  --orb-ring: rgba(138, 190, 255, .30);
+  --orb-ring-soft: rgba(96, 156, 255, .22);
+  --orb-glow: rgba(70, 130, 235, .22);
+  --ghost-bg: rgba(18, 26, 42, .55);
+  /* полосы прокрутки как в кадре: дорожка rgba(100,140,27,.15),
+     бегунок #43744B (те же, что на карте России) */
+  --sb-track: rgba(100, 140, 27, .15);
+  --sb-thumb: #43744B;
+
+  /* Фон раздела — снимок космоса от заказчика: тёмно-синяя туманность
+     с мелкими звёздами (assets/textures/bg_space-dense.webp, 1920x1080, сжат
+     из assets/concept/src/globe-space-bg.webp). Лежит нижним слоем,
+     выше — виньетка, она гасит углы под панелями. Один и тот же фон
+     на всех трёх кадрах раздела. */
+  background-color: #05070C;
+  background-image:
+    radial-gradient(120% 90% at 50% 45%,
+      rgba(0, 0, 0, 0) 45%, rgba(2, 4, 9, .35) 80%, rgba(2, 4, 9, .70) 100%),
+    url(../assets/textures/bg_space-dense.webp);
+  background-repeat: no-repeat, no-repeat;
+  background-size: auto, cover;
+  background-position: center, center;
+}
+
+/* Зерно и мягкие пятна с канваса тут не нужны: звёзды уже есть на снимке. */
+#sec-globe.theme-navy #stars { display: none; }
+
+/* ---------------------------- рамка кадра ----------------------------
+   В кадрах фигмы интерфейс лежит на прямоугольнике 1888x1048 с отступом
+   16 px от краёв и радиусом 32 — так же сделаны презентация и карта
+   России. Панели раздела в макете стоят в координатах кадра 1920x1080,
+   поэтому рамку делаем «паспарту»: холст шара, космос и виньетку режем
+   по скруглению, а раскладку панелей не трогаем.
+
+   Фон-космос переезжает с обёртки раздела на #card: обёртка становится
+   полем рамки (#141d23), #card — самой сценой. Размер тот же 1920x1080,
+   картинка встаёт как стояла. */
+
+#sec-globe.theme-navy {
+  background-color: #141d23;
+  background-image: none;
+}
+#sec-globe.theme-navy #card {
+  background-color: #05070C;
+  background-image:
+    radial-gradient(120% 90% at 50% 45%,
+      rgba(0, 0, 0, 0) 45%, rgba(2, 4, 9, .35) 80%, rgba(2, 4, 9, .70) 100%),
+    url(../assets/textures/bg_space-dense.webp);
+  background-repeat: no-repeat, no-repeat;
+  background-size: auto, cover;
+  background-position: center, center;
+  clip-path: inset(16px round 32px);
+}
+
+/* Панели раздела — светлое стекло 10 %, как в кадрах и на карте России
+   (в старом прототипе тут была глухая тёмно-синяя заливка). */
+#sec-globe.theme-navy { --panel: rgba(246, 246, 246, .1); }
+
+/* На тёмном фоне мягкая тень зелёной темы под буквами не нужна. */
+#sec-globe.theme-navy .country-row .nm,
+#sec-globe.theme-navy .search input,
+#sec-globe.theme-navy #summary-head,
+#sec-globe.theme-navy .section-title,
+#sec-globe.theme-navy .metric-value,
+#sec-globe.theme-navy .metric-unit,
+#sec-globe.theme-navy .metric-caption,
+#sec-globe.theme-navy .year-pill .yr,
+#sec-globe.theme-navy .rank-row span,
+#sec-globe.theme-navy .product-item {
+  text-shadow: 0 1px 3px rgba(0, 0, 0, .45);
+}
+
+/* Keep the country selected in years without deliveries. */
+#sec-globe #panel-country.is-no-deliveries .metric-value { font-size: 30px; line-height: 1.25; }
+#sec-globe #panel-country.is-no-deliveries .metric-unit,
+#sec-globe #panel-country.is-no-deliveries .metric-caption,
+#sec-globe #panel-country.is-no-deliveries .rank-row { display: none; }
+
+/* Short geographic tethers for export-country callouts. */
+#sec-globe .glabel-leaders { position: absolute; inset: 0; width: 100%; height: 100%; overflow: hidden; pointer-events: none; }
+#sec-globe .glabel-leaders line { stroke: rgba(221,193,149,.65); stroke-width: 1; fill: none; }

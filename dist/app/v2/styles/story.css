@@ -1,0 +1,338 @@
+/* ===================================================================
+   «Путь зерна» — сквозная презентация (story.html).
+
+   Раскладка экранов по макетам «Design concept 17.09» и точной
+   выгрузке Figma 18.09. Шрифт, цвета и детали интерфейса — в
+   styles/story-theme.css, разбор макетов — в docs/design-concept-17-09.md.
+
+   Вся вёрстка в координатах 1920x1080, #stage масштабируется под окно
+   (src/story.js, fitStage) — как на остальных экранах подпроекта.
+   =================================================================== */
+
+/* ------------------------------ каркас ------------------------------ */
+
+#view {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  opacity: 1;
+  transition: opacity .25s ease;
+}
+#view.is-out { opacity: 0; }
+
+/* ===================================================================
+   Раскладка «scene» — макеты «Design concept 17.09»
+
+   Одна раскладка на все новые экраны: сцена во весь экран, поверх неё
+   плавающие панели. Слоты, которые движок (src/story.js) заполняет
+   по описанию экрана в src/story-content.js:
+
+     сцена          картинка на весь экран и затемнение под текст
+     шапка          надзаголовок, заголовок, подзаголовок — слева сверху
+     кнопка справа  «В Центр», в самом Центре — «Главное меню»
+     колонки        панели слева и справа, сверху или прижатые к низу
+     метки          стеклянные чипы на объектах сцены
+     навигация      «← Назад» слева снизу, «Вперёд →» справа снизу
+
+   Цвета, шрифт и сами панели описаны в styles/story-theme.css.
+   Слои снизу вверх: сцена (0) → затемнение (1) → линии (3) →
+   метки (4) → панели (5) → кнопка возврата (6).
+   =================================================================== */
+
+#view[data-layout="scene"] { overflow: hidden; }
+
+/* ------------------------------- сцена -------------------------------
+   В макетах кадр 1920x1080 залит цветом страницы, а сама сцена — блок
+   1888x1048: отступ 16 px от краёв и скругление 32 px. Панели поверх
+   стоят в координатах экрана (64 px от края = 48 px от края сцены). */
+
+.sc-scene {
+  position: absolute;
+  inset: 16px;
+  z-index: 0;
+  border-radius: 32px;
+  background: #0C1813;
+  overflow: hidden;
+}
+.sc-scene img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* видео-слой сцены (кадр 04) — тот же принцип, что у картинки выше */
+.sc-scene video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+.sc-scene.is-vig::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+  box-shadow: inset 0 0 250px #172d31;
+  pointer-events: none;
+}
+/* кадр, поставленный по координатам выгрузки Figma */
+.sc-scene img.is-at { position: absolute; object-fit: fill; }
+.sc-scene video.is-at { position: absolute; object-fit: fill; }
+/* заплатка на ролике: закрывает водяной знак исходника, см. sceneLayer
+   в src/story.js. Цвет и градиент ставит скрипт — они берутся из самого
+   кадра, здесь только геометрия и то, что касания она не ловит. */
+.sc-scene-mask { position: absolute; z-index: 1; pointer-events: none; }
+/* предмет поверх сцены (беспилотник): прозрачный фон, вписывается целиком */
+.sc-scene img.is-obj { z-index: 1; object-fit: contain; }
+/* сцены с вырезанным фоном (остров Центра) ложатся целиком */
+.sc-scene.is-contain img { object-fit: contain; }
+
+/* локальное затемнение: текст читается поверх светлой панорамы */
+.sc-shade {
+  position: absolute;
+  inset: 16px;
+  z-index: 1;
+  border-radius: 32px;
+  overflow: hidden;
+  pointer-events: none;
+}
+.sc-shade.is-top {
+  background: linear-gradient(180deg, rgba(10, 22, 26, .78) 0%,
+    rgba(10, 22, 26, .35) 18%, rgba(10, 22, 26, 0) 34%);
+}
+.sc-shade.is-bottom {
+  background: linear-gradient(180deg, rgba(13, 21, 24, 0) 46%,
+    rgba(13, 21, 24, .72) 72%, #0F1B1F 88%);
+}
+/* экран 7: сцены-картинки нет, фон рисуем сами — тёмная зелень
+   и мягкое свечение за зерном, как на кадре макета */
+.sc-shade.is-grain {
+  background:
+    radial-gradient(62% 50% at 40% 76%, rgba(28, 80, 56, .72) 0%,
+      rgba(18, 48, 38, .30) 52%, rgba(12, 30, 30, 0) 80%),
+    linear-gradient(180deg, #112325 0%, #0B1D1D 46%, #112624 100%);
+}
+/* экран биотоплива: сцены нет, фон рисуем сами — тёмная фактура
+   и мягкое световое пятно слева снизу, как на кадре-заглушке */
+.sc-shade.is-fuel {
+  background:
+    radial-gradient(48% 46% at 14% 84%, rgba(96, 120, 92, .34) 0%,
+      rgba(40, 62, 48, .12) 55%, rgba(20, 34, 32, 0) 82%),
+    linear-gradient(160deg, #1B2A2A 0%, #14201F 48%, #0F1A19 100%);
+}
+/* финал: панорама светлая, читаемость держат три размытых пятна
+   из макета (22-final-a.code.txt) — два плоских эллипса поперёк неба
+   и высокий эллипс справа, под карточками. Размеры и центры взяты
+   из выгрузки, к полуосям добавлено 100 px на размытие. */
+.sc-shade.is-final {
+  background:
+    radial-gradient(1368px 360px at 840px -82px,
+      rgba(6, 14, 18, .38) 0%, rgba(6, 14, 18, .38) 52%, rgba(6, 14, 18, 0) 100%),
+    radial-gradient(1368px 360px at 831px -10px,
+      rgba(6, 14, 18, .38) 0%, rgba(6, 14, 18, .38) 52%, rgba(6, 14, 18, 0) 100%),
+    radial-gradient(645px 802px at 1757px 633px,
+      rgba(6, 14, 18, .38) 0%, rgba(6, 14, 18, .38) 85%, rgba(6, 14, 18, 0) 100%);
+}
+.sc-shade.is-soft {
+  background: radial-gradient(120% 90% at 50% 40%, rgba(0, 0, 0, 0) 46%,
+    rgba(8, 18, 22, .55) 100%);
+}
+
+/* ---------------------------- колонки панелей ---------------------------- */
+
+.sc-col {
+  position: absolute;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sc-gap);
+}
+.sc-col.is-left { left: var(--sc-edge); width: var(--sc-col-l); }
+.sc-col.is-right { right: var(--sc-edge); width: var(--sc-col-r); }
+
+/* сверху колонка начинается под шапкой экрана, снизу — над краем */
+.sc-col.is-top { top: 192px; }
+.sc-col.is-bottom { bottom: var(--sc-edge); }
+
+/* если под колонкой стоит кнопка навигации, оставляем ей место */
+.sc-col.has-nav { bottom: calc(var(--sc-edge) + var(--sc-btn-h) + 20px); }
+
+/* кнопка возврата справа сверху */
+.sc-top {
+  position: absolute;
+  right: var(--sc-edge);
+  top: var(--sc-edge);
+  z-index: 6;
+  width: 300px;
+}
+
+/* табы под шапкой, слева */
+.sc-tabs-slot {
+  position: absolute;
+  left: var(--sc-edge);
+  top: 176px;
+  z-index: 5;
+}
+
+/* ------------------------------ заставка ------------------------------
+   Коллаж вырезан из кадра макета и лежит в своих исходных координатах,
+   один в один. Заголовок и подпись набраны шрифтом. */
+
+.sc-cover {
+  position: absolute;
+  inset: 16px;
+  border-radius: 32px;
+  overflow: hidden;
+  background:
+    radial-gradient(70% 55% at 50% 28%, rgba(18, 76, 56, .55) 0%, rgba(5, 26, 24, 0) 70%),
+    radial-gradient(60% 60% at 8% 4%, rgba(16, 66, 50, .5) 0%, rgba(4, 22, 20, 0) 70%),
+    #001515;
+}
+
+.sc-cover-bg {
+  position: absolute;
+  left: -16px;
+  top: -32px;
+  width: 1920px;
+  height: 1080px;
+}
+/* заставка роликом: тот же слой, что и фоновая картинка. Кадр ролика
+   1920x1080 — ровно размер слоя, cover тут только страховка на случай
+   другого экспорта. Касания не ловит: их ждёт прозрачный слой .sc-tap */
+video.sc-cover-bg {
+  display: block;
+  object-fit: cover;
+  pointer-events: none;
+}
+
+/* координаты коллажа даны в кадре 1920x1080, а лежит он внутри
+   .sc-cover со сдвигом 16 px — поэтому отнимаем эти 16 px */
+.sc-collage {
+  position: absolute;
+  left: 217px;
+  top: 96px;
+  width: 1352px;
+  height: 750px;
+}
+.sc-collage img { display: block; width: 100%; height: 100%; }
+
+.sc-cover-title {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 889px;                  /* 905 в кадре минус сдвиг .sc-cover */
+  margin: 0;
+  font-size: 72px;
+  font-weight: 400;
+  line-height: 72px;
+  text-transform: uppercase;
+  text-align: center;
+  color: var(--sc-gold);
+}
+
+.sc-cover-hint {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 977px;                  /* 993 в кадре минус сдвиг .sc-cover */
+  font-size: 24px;
+  font-weight: 300;
+  line-height: 32px;
+  text-align: center;
+  color: var(--sc-muted);
+}
+
+/* прозрачный слой на весь экран: касание в любом месте ведёт дальше */
+.sc-tap {
+  position: absolute;
+  inset: 0;
+  z-index: 9;
+  background: none;
+}
+
+/* ------------------------------- плитки -------------------------------
+   Три перехода в другие разделы стенда на экране меню. Картинка сверху,
+   под ней название, подпись и круглая стрелка. */
+
+.sc-tiles {
+  position: absolute;
+  right: var(--sc-edge);
+  top: 730px;
+  z-index: 5;
+  display: flex;
+  gap: 8px;
+  /* обойма вокруг плиток (кадр 02): отступ 6, радиус 36, своё размытие */
+  padding: 6px;
+  border-radius: 36px;
+  -webkit-backdrop-filter: blur(35px);
+  backdrop-filter: blur(35px);
+}
+
+.sc-tile {
+  width: 334px;
+  height: 274px;
+  /* в кадре отступ 8: при 16 название упиралось в круглую стрелку */
+  padding: 8px;
+  border-radius: var(--sc-r);
+  background: var(--sc-glass);
+  -webkit-backdrop-filter: var(--sc-blur);
+  backdrop-filter: var(--sc-blur);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  text-align: left;
+  transition: background .18s ease;
+}
+.sc-tile:active { background: rgba(255, 255, 255, .16); }
+
+.sc-tile-pic {
+  flex: none;
+  height: 186px;
+  border-radius: 28px;
+  background: #17252C;
+  overflow: hidden;
+}
+.sc-tile-pic img { display: block; width: 100%; height: 100%; object-fit: cover; }
+/* картинка плитки, поставленная по координатам кадра 02 */
+.sc-tile-pic { position: relative; }
+.sc-tile-pic img.is-at { position: absolute; max-width: none; object-fit: fill; }
+
+.sc-tile-body {
+  flex: 1;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 16px;
+  padding: 0 0 0 8px;
+}
+.sc-tile-text { flex: 1; min-width: 0; }
+.sc-tile-name {
+  font-size: 24px;
+  font-weight: 300;
+  line-height: 32px;
+  /* в макете название стоит в одну строку */
+  white-space: nowrap;
+  color: var(--sc-text);
+}
+.sc-tile-sub {
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 19.6px;
+  color: var(--sc-muted);
+}
+.sc-tile-go {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .05);
+  box-shadow: inset 0 0 4px rgba(255, 255, 255, .25),
+    inset 0 0 35px rgba(255, 255, 255, .15);
+  font-size: 24px;
+  color: var(--sc-text);
+}

@@ -1,0 +1,221 @@
+/* Unslop craft guidance: Damir Sokolovsky (@heydamir), CC BY 4.0.
+   Сохраняем фирменные изображения, палитру и сценарии исходного сайта. */
+.web-nav, .web-presence-select { display:none; }
+.web-art, .web-art-inner { display:contents; }
+html.web-site { -webkit-text-size-adjust:100%; }
+.web-site button:focus-visible, .web-site input:focus-visible, .web-site select:focus-visible {
+  outline:2px solid #ddc195; outline-offset:4px;
+}
+@media (max-width:1100px) {
+  html.web-site, .web-site body { overflow:auto; height:auto; min-height:100%; background:#0b211e; }
+  .web-site body { user-select:text; -webkit-user-select:text; }
+  .web-site .sec { position:relative; inset:auto; min-height:100dvh; padding-bottom:84px; }
+  .web-site #stage { position:relative; left:auto; top:auto; width:100%; height:auto; margin:0; transform:none!important; }
+  .web-site #card { position:relative; inset:auto!important; min-height:calc(100dvh - 72px); height:auto; border-radius:0!important; overflow:clip; }
+  .web-site #stars, .web-site #brand, .web-site .sb, .web-site .mn-sb { display:none!important; }
+  .web-site .web-nav { position:fixed; z-index:50; bottom:0; left:0; right:0; display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); padding:8px 8px calc(8px + env(safe-area-inset-bottom)); gap:4px; background:#0b211e; border-top:1px solid #ffffff24; }
+  .web-site .web-nav button { min-height:48px; border-radius:8px; padding:8px 4px; color:#c2d0c9; font-size:12px; font-weight:500; }
+  .web-site .web-nav button[aria-current] { color:#ebd1a5; background:#ffffff0d; box-shadow:inset 0 -2px #ddc195; }
+  .web-site button { touch-action:manipulation; }
+  /* История: картинка отдельно, читабельные панели и действия — под ней. */
+  .web-site #sec-story { --sc-edge:16px; --sc-pad:20px; --sc-gap:12px; --sc-r:12px; --sc-r-btn:8px; --sc-btn-h:48px; }
+  .web-site #sec-story #view { position:relative; inset:auto; min-height:calc(100dvh - 72px); display:flex; flex-wrap:wrap; align-content:start; gap:16px; padding:24px 16px; overflow:visible; }
+  .web-site #sec-story #view > :not(.web-art):not(.sc-cover) { position:relative!important; inset:auto!important; width:100%!important; height:auto!important; margin:0; transform:none!important; }
+  .web-site #sec-story #view .sc-head { order:-3; }
+  .web-site #sec-story #view .sc-head .sc-title { font-size:28px; line-height:1.2; text-transform:none; white-space:normal; font-weight:400; }
+  .web-site #sec-story #view .sc-eyebrow { font-size:13px; line-height:20px; text-transform:none; }
+  .web-site #sec-story #view .sc-eyebrow + .sc-title { margin-top:8px; }
+  .web-site #sec-story #view .sc-sub, .web-site #sec-story #view .sc-sub.is-big { font-size:16px; line-height:24px; margin-top:12px; white-space:normal; }
+  .web-site #sec-story #view .web-art { display:block; order:-2; position:relative; width:100%; aspect-ratio:16/9; overflow:hidden; border-radius:12px; }
+  .web-site #sec-story #view .web-art-inner { display:block; position:absolute; width:1920px; height:1080px; transform-origin:0 0; transform:scale(var(--web-art-scale)); }
+  .web-site #sec-story #view .sc-top { order:20; }
+  .web-site #sec-story #view .sc-col { display:flex; gap:12px; }
+  .web-site #sec-story #view .sc-panel { padding:20px; border-radius:12px; background:#243b35; box-shadow:none; backdrop-filter:none; }
+  .web-site #sec-story #view .sc-panel * { max-width:100%; }
+  .web-site #sec-story #view .sc-panel-t, .web-site #sec-story #view .sc-panel-t.is-small { font-size:22px; line-height:28px; white-space:normal; }
+  .web-site #sec-story #view .sc-panel-p, .web-site #sec-story #view .sc-panel-sub, .web-site #sec-story #view .sc-panel.is-sub20 .sc-panel-sub, .web-site #sec-story #view .sc-panel.is-nowrap .sc-panel-sub { font-size:16px; line-height:24px; white-space:normal; }
+  .web-site #sec-story #view .sc-panel-cap, .web-site #sec-story #view .sc-note, .web-site #sec-story #view .sc-stat-note { font-size:13px; line-height:20px; }
+  .web-site #sec-story #view .sc-btn { min-height:48px!important; height:auto!important; padding:12px 16px; font-size:16px; line-height:24px; border-radius:8px; box-shadow:none; background:#ffffff10; }
+  .web-site #sec-story #view .sc-btn.is-gold, .web-site #sec-story #view .sc-btn.is-gold-on { background:#ddc195; color:#14251e; }
+  .web-site #sec-story #view .sc-tabs-slot { order:-1; overflow:auto; }
+  .web-site #sec-story #view .sc-tabs { display:flex; width:max-content; max-width:100%; gap:4px; padding:0; flex-wrap:wrap; }
+  .web-site #sec-story #view .sc-tab, .web-site #sec-story #view .sc-toggle-b { min-height:44px; height:auto; padding:8px 12px; font-size:14px; line-height:20px; border-radius:8px; }
+  .web-site #sec-story #view .sc-tiles { display:grid; gap:12px; padding:0; background:none; backdrop-filter:none; }
+  .web-site #sec-story #view .sc-tile { width:100%!important; height:auto; padding:8px; gap:12px; border-radius:12px; display:grid; grid-template-columns:96px 1fr; align-items:center; background:#243b35; backdrop-filter:none; }
+  .web-site #sec-story #view .sc-tile-pic { height:80px; border-radius:8px; }
+  .web-site #sec-story #view .sc-tile-pic img.is-at { position:static; width:100%!important; height:100%!important; object-fit:cover; }
+  .web-site #sec-story #view .sc-tile-body { padding:0 4px; gap:8px; align-items:center; }
+  .web-site #sec-story #view .sc-tile-name { font-size:16px; line-height:22px; white-space:normal; }
+  .web-site #sec-story #view .sc-tile-sub { font-size:12px; line-height:18px; }
+  .web-site #sec-story #view .sc-tile-go { width:32px; height:32px; box-shadow:none; font-size:20px; }
+  .web-site #sec-story #view .sc-nav-back, .web-site #sec-story #view .sc-nav-next { order:10; flex:1 1 40%; }
+  .web-site #sec-story #view .sc-marker, .web-site #sec-story #view .sc-radio { flex:1 1 40%; min-height:48px; padding:12px; font-size:16px; line-height:22px; border-radius:8px; text-align:left; background:#243b35; }
+  .web-site #sec-story #view .sc-marker-n { font-size:14px; width:28px; height:28px; }
+  .web-site #sec-story #view .sc-marker-t { font-size:16px; line-height:22px; white-space:normal; }
+  .web-site #sec-story #view .sc-box { display:flex; flex-wrap:wrap; gap:12px; }
+  .web-site #sec-story #view .sc-box.is-row { flex-direction:column; }
+  .web-site #sec-story #view .sc-pick { min-height:48px!important; height:auto!important; padding:12px; font-size:15px; line-height:20px; }
+  .web-site #sec-story #view .sc-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+  .web-site #sec-story #view .sc-big, .web-site #sec-story #view .sc-stat-v { font-size:32px; line-height:40px; }
+  .web-site #sec-story #view .sc-row, .web-site #sec-story #view .sc-def, .web-site #sec-story #view .sc-lead { font-size:16px; line-height:24px; margin-top:12px; }
+  .web-site #sec-story #view .sc-row-k, .web-site #sec-story #view .sc-row-v, .web-site #sec-story #view .sc-def-v, .web-site #sec-story #view .sc-lead b, .web-site #sec-story #view .sc-types, .web-site #sec-story #view .sc-types li { font-size:16px; line-height:24px; }
+  .web-site #sec-story #view .sc-row { gap:8px; flex-wrap:wrap; }
+  .web-site #sec-story #view .sc-slider-top, .web-site #sec-story #view .sc-gauge-head, .web-site #sec-story #view .sc-status, .web-site #sec-story #view .sc-stat-k { font-size:16px; line-height:24px; }
+  .web-site #sec-story #view .sc-ends { font-size:12px; line-height:18px; }
+  .web-site #sec-story #view .sc-cards2 { gap:8px; }
+  .web-site #sec-story #view .sc-card2 { padding:8px; border-radius:8px; }
+  .web-site #sec-story #view .sc-card2-pic { height:120px; }
+  .web-site #sec-story #view .sc-card2-name { font-size:15px; line-height:22px; }
+  .web-site #sec-story #view .sc-cover { position:relative; inset:auto; width:100%; min-height:calc(100dvh - 120px); display:flex; flex-direction:column; justify-content:center; padding:240px 20px 40px; border-radius:12px; }
+  .web-site #sec-story #view .sc-cover-bg { left:0; top:0; width:100%; height:240px; object-fit:cover; }
+  .web-site #sec-story #view .sc-cover-title, .web-site #sec-story #view .sc-cover-hint { position:relative; inset:auto; margin-top:16px; font-size:28px; line-height:36px; }
+  .web-site #sec-story #view .sc-cover-hint { font-size:16px; line-height:24px; }
+  /* Мониторинг: общий холст остаётся интерактивным, панели идут за ним. */
+  .web-site #sec-monitoring #card { display:flex; flex-direction:column; gap:16px; padding:24px 16px; background-size:cover!important; }
+  .web-site #sec-monitoring #card .mon-scr { display:none; }
+  .web-site #sec-monitoring #card .mon-scr.is-on { display:contents; }
+  .web-site #sec-monitoring #card .mon-scr > * { position:relative!important; inset:auto!important; width:100%!important; height:auto!important; margin:0; }
+  .web-site #sec-monitoring #card .mn-title, .web-site #sec-monitoring #card .mn-title-reg, .web-site #sec-monitoring #card .pres-title { order:-5; font-size:28px; line-height:34px; font-weight:400; white-space:normal; text-transform:none; }
+  .web-site #sec-monitoring #card .mn-home, .web-site #sec-monitoring #card .mn-home-reg, .web-site #sec-monitoring #card .mn-hub { order:10; }
+  .web-site #sec-monitoring #card .mn-search { order:-4; min-height:48px; }
+  .web-site #sec-monitoring #card .mn-search input { font-size:16px; height:48px; padding:0 16px 0 44px; border-radius:8px; }
+  .web-site #sec-monitoring #card .mn-search-ico { width:24px; height:24px; left:12px; top:12px; }
+  .web-site #sec-monitoring #map-box { position:relative; inset:auto; order:-2; flex:none; width:100%; aspect-ratio:1888/1048; border:1px solid #ffffff18; border-radius:12px; overflow:hidden; background:#112e25; }
+  .web-site #sec-monitoring #map { width:100%; height:100%; }
+  .web-site #sec-monitoring.on-region #map-box { display:none; }
+  .web-site #sec-monitoring #map-tools { inset:auto 8px 8px auto; display:flex; flex-direction:row; width:auto; gap:4px; }
+  .web-site #sec-monitoring #map-tools .mn-zooms { display:flex; flex-direction:row; gap:4px; }
+  .web-site #sec-monitoring #map-tools button { width:44px; height:44px; border-radius:8px; background:#17372e; }
+  .web-site #sec-monitoring #map-tools svg { width:28px; height:28px; }
+  .web-site #sec-monitoring #card .mn-col, .web-site #sec-monitoring #card .mn-metrics, .web-site #sec-monitoring #card .mn-right { display:grid; grid-template-columns:1fr; gap:12px; }
+  .web-site #sec-monitoring #card .mn-panel { position:relative; inset:auto; width:100%; height:auto!important; min-height:0!important; max-height:none; padding:20px; border-radius:12px; background:#263e36; backdrop-filter:none; }
+  .web-site #sec-monitoring #card .mn-cap, .web-site #sec-monitoring #card .mn-top .mn-top-head { font-size:18px; line-height:24px; margin:0 0 12px; }
+  .web-site #sec-monitoring #card .mn-col .mn-num, .web-site #sec-monitoring #card .mn-metrics .mn-num, .web-site #sec-monitoring #card .mn-num { font-size:32px; line-height:40px; margin:0; letter-spacing:0; }
+  .web-site #sec-monitoring #card .mn-num i { font-size:13px!important; }
+  .web-site #sec-monitoring #card .mn-note { font-size:13px; line-height:20px; margin:4px 0 12px!important; }
+  .web-site #sec-monitoring #card .mn-top-list { position:relative; inset:auto; max-height:400px; padding:0; gap:8px; }
+  .web-site #sec-monitoring #card .mn-top .t-row { height:auto; min-height:48px; }
+  .web-site #sec-monitoring #card .t-rk { width:32px; font-size:13px; }
+  .web-site #sec-monitoring #card .t-main { min-width:0; padding:8px 12px!important; }
+  .web-site #sec-monitoring #card .t-line { font-size:13px; gap:8px; }
+  .web-site #sec-monitoring #card .t-line .nm { font-size:13px; white-space:normal; }
+  .web-site #sec-monitoring #card .mn-legend { order:-1; display:flex; flex-wrap:wrap; gap:8px 16px; }
+  .web-site #sec-monitoring #card .mn-legend span { font-size:12px; line-height:18px; gap:8px; }
+  .web-site #sec-monitoring #card .mn-legend i, .web-site #sec-monitoring #card .mn-legend .is-rye { width:16px; height:16px; }
+  .web-site #sec-monitoring #card .mn-btn { min-height:48px; padding:12px 16px; border-radius:8px; font-size:16px; line-height:24px; box-shadow:none; }
+  .web-site #sec-monitoring #card .map-hint, .web-site #sec-monitoring #card .pres-hint, .web-site #sec-monitoring #card .mn-eyebrow, .web-site #sec-monitoring #card .mn-sub, .web-site #sec-monitoring #card .mn-cls-sub, .web-site #sec-monitoring #card .mn-cls-foot { font-size:14px; line-height:22px; white-space:normal; }
+  .web-site #sec-monitoring #card .mn-eyebrow { order:-6; }
+  .web-site #sec-monitoring #card .mn-sub { order:-4; }
+  .web-site #sec-monitoring #card .mn-scene { display:none; }
+  .web-site #sec-monitoring #card .mn-marks { display:flex; flex-wrap:wrap; gap:8px; }
+  .web-site #sec-monitoring #card .mn-mark { position:static!important; width:auto!important; height:auto!important; transform:none!important; font-size:14px; line-height:20px; }
+  .web-site #sec-monitoring #card .mn-marks button { min-width:44px; min-height:44px; font-size:14px; }
+  .web-site #sec-monitoring #card .mn-marks .mn-mark-line { display:none; }
+  .web-site #sec-monitoring #card .c-row, .web-site #sec-monitoring #card .s-row { min-height:44px; height:auto; padding:8px 0; font-size:14px; line-height:22px; }
+  .web-site #sec-monitoring #card .mn-pres-name { font-size:24px; line-height:30px; }
+  .web-site #sec-monitoring #card .mn-pres-body, .web-site #sec-monitoring #card .mn-pres-contacts { font-size:15px; line-height:24px; }
+  .web-site #sec-monitoring #card .mn-pres-cap { font-size:14px; line-height:20px; }
+  .web-site #sec-monitoring #card .pres-count { font-size:14px; line-height:22px; }
+  .web-site #sec-monitoring #card .pres-transport { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; max-height:none; overflow:visible; }
+  .web-site .web-presence-select { display:flex; flex-direction:column; gap:8px; order:-3; font-size:14px; }
+  .web-site .web-presence-select select { width:100%; min-height:48px; border:1px solid #ffffff30; border-radius:8px; padding:8px 12px; background:#203c31; color:#fff; font:inherit; font-size:16px; }
+  /* Экспорт: глобус остаётся живым, страны и годы доступны без точного попадания. */
+  .web-site #sec-globe #card { display:flex; flex-direction:column; gap:16px; padding:24px 16px; background:#0b211e; }
+  .web-site #sec-globe #screen-title { position:relative; inset:auto; order:-5; font-size:28px; line-height:34px; text-transform:none; }
+  .web-site #sec-globe #card .globe-slot { position:relative; inset:auto; order:-3; width:100%; height:360px; flex:none; border-radius:12px; overflow:hidden; }
+  .web-site #sec-globe #glabels { display:none; }
+  .web-site #sec-globe.is-intro .globe-slot { display:none; }
+  .web-site #sec-globe #gl-intro { position:relative; inset:auto; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+  .web-site #sec-globe.is-intro #gl-intro { display:grid; }
+  .web-site #sec-globe:not(.is-intro) #gl-intro { display:none; }
+  .web-site #sec-globe #gl-intro .orb { position:relative; inset:auto; width:100%; height:auto; aspect-ratio:1; box-shadow:none; }
+  .web-site #sec-globe #gl-intro .intro-col { position:relative; inset:auto; width:100%; height:auto; display:flex; flex-direction:column; gap:8px; }
+  .web-site #sec-globe #card .intro-col.i-left { grid-column:1; grid-row:2; }
+  .web-site #sec-globe #card .intro-col.i-right { grid-column:2; grid-row:2; }
+  .web-site #sec-globe #card .intro-card { position:relative; inset:auto; height:auto; min-height:100px; padding:16px; }
+  .web-site #sec-globe #card .intro-cap { font-size:13px; line-height:20px; }
+  .web-site #sec-globe #card .intro-val { gap:4px; margin-top:8px; flex-wrap:wrap; }
+  .web-site #sec-globe #card .intro-val b { font-size:28px; line-height:36px; }
+  .web-site #sec-globe #card .intro-val span { font-size:12px; line-height:18px; }
+  .web-site #sec-globe #intro-go { position:relative; inset:auto; grid-column:1/-1; width:100%; height:auto; min-height:48px; padding:12px; font-size:16px; line-height:24px; border-radius:8px; background:#ddc195; color:#14251e; box-shadow:none; }
+  .web-site #sec-globe #card .panel { position:relative; inset:auto!important; width:100%!important; height:auto!important; min-height:0; max-height:none; padding:20px; border-radius:12px; background:#243b35; backdrop-filter:none; box-shadow:none; }
+  .web-site #sec-globe #timeline { order:-4; padding:8px; overflow-x:auto; }
+  .web-site #sec-globe #timeline::before { display:none; }
+  .web-site #sec-globe #card .years { width:max-content; min-width:100%; gap:4px; justify-content:space-between; }
+  .web-site #sec-globe #card .year { width:52px; height:auto; min-height:44px; }
+  .web-site #sec-globe #card .year .yr { height:40px; font-size:14px; line-height:40px; padding:0 8px; }
+  .web-site #sec-globe #card .year .dot, .web-site #sec-globe #card .year .bar { display:none; }
+  .web-site #sec-globe #card .search { margin:0; height:48px; }
+  .web-site #sec-globe #card .search input { height:48px; font-size:16px; border-radius:8px; padding:0 12px 0 40px; }
+  .web-site #sec-globe #card .search-icon { width:24px; height:24px; left:8px; top:12px; }
+  .web-site #sec-globe #card .country-scroll, .web-site #sec-globe #country-list { position:relative; inset:auto; width:100%; height:auto; max-height:none; overflow:visible; margin:0; padding:0; }
+  .web-site #sec-globe #card .country-scroll { margin-top:16px; max-height:480px; overflow-y:auto; }
+  .web-site #sec-globe #panel-top5 { padding:0; background:none; }
+  .web-site #sec-globe #card .section-title { font-size:16px; line-height:24px; text-transform:none; letter-spacing:0; margin:8px 0; }
+  .web-site #sec-globe #card .country-row, .web-site #sec-globe #card .top5-list .country-row { min-height:48px; height:auto; gap:8px; padding:8px 0; }
+  .web-site #sec-globe #card .country-row .nm { position:static; font-size:15px; line-height:22px; white-space:normal; }
+  .web-site #sec-globe #card .country-row .rk { font-size:13px; width:32px; height:32px; }
+  .web-site #sec-globe #card .country-row .flag { width:28px; height:20px; }
+  .web-site #sec-globe #card .metric { margin-top:12px; }
+  .web-site #sec-globe #card .metric-value, .web-site #sec-globe #panel-country .metric-value { font-size:36px; line-height:44px; }
+  .web-site #sec-globe #card .metric-unit, .web-site #sec-globe #card .metric-caption, .web-site #sec-globe #card .box-head { font-size:14px; line-height:22px; }
+  .web-site #sec-globe #country-name { font-size:28px; line-height:36px; }
+  .web-site #sec-globe #card .product-grid { position:relative; inset:auto; max-height:none; overflow:visible; margin-top:12px; }
+  .web-site #sec-globe #card .product-item { min-height:40px; height:auto; padding:8px 0; }
+  .web-site #sec-globe #card .product-item .pn, .web-site #sec-globe #card .product-item .pv { font-size:14px; line-height:22px; }
+  .web-site #sec-globe #card .prod-head { font-size:16px; line-height:24px; }
+  .web-site #sec-globe #card .ghost-btn { position:relative; inset:auto!important; width:100%!important; height:auto; min-height:48px; padding:12px; font-size:16px; line-height:24px; border-radius:8px; box-shadow:none; }
+  .web-site #sec-globe #home-btn { order:10; }
+  .web-site #sec-globe #touch-hint { display:none!important; }
+  .web-site #sec-globe #news-list { position:relative; height:auto; max-height:320px; overflow-y:auto; }
+  .web-site #sec-globe #card .news-item { position:relative; height:auto; min-height:0; font-size:15px; line-height:24px; padding:12px 0; }
+  .web-site #sec-globe #card .news-item * { font-size:inherit; line-height:inherit; }
+  .web-site #sec-globe #card > .panel { position:relative; inset:auto!important; height:auto!important; max-height:none; }
+  .web-site #sec-globe #panel-left .search { position:relative; inset:auto; width:100%; height:48px; padding:0; border-radius:8px; }
+  .web-site #sec-globe #panel-left .search input { width:100%; padding:0 12px 0 40px; }
+  .web-site #sec-globe #card .rank-row { margin-top:16px; gap:12px; align-items:center; }
+  .web-site #sec-globe.is-country .rank-row b { font-size:20px; line-height:28px; padding:8px; }
+  .web-site #sec-globe.is-country .rank-row span { font-size:14px; line-height:22px; }
+  .web-site #sec-globe #card .year-pill { width:52px; height:auto; min-height:44px; flex:none; }
+  .web-site #sec-globe #card .year-pill .yr { width:52px; height:40px; font-size:14px; line-height:40px; padding:0 4px; border-radius:8px; }
+  .web-site #sec-globe #card .year-pill .dot { display:none; }
+  .web-site #sec-monitoring #card .mn-mark-lab { display:none; }
+  .web-site #sec-monitoring #card .mn-marks .mn-mark { font-size:0; border-radius:8px; padding:8px 12px; box-shadow:none; }
+  .web-site #sec-monitoring #card .mn-mark::after { content:attr(title); font-size:14px; line-height:22px; }
+  .web-site #sec-story #view .sc-btn, .web-site #sec-story #view .sc-marker, .web-site #sec-story #view .sc-pick, .web-site #sec-story #view .sc-menu-i { background-image:none; box-shadow:none; backdrop-filter:none; }
+  .web-site #sec-story #view .sc-pick { font-size:15px; line-height:22px; background:#ffffff0d; }
+  .web-site #sec-story #view .sc-pick.is-on { background:#ddc195; color:#14251e; }
+  .web-site #sec-story #view .sc-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .web-site #sec-story #view .sc-menu { display:flex; flex-direction:column; gap:8px; }
+  .web-site #sec-story #view .sc-menu-i { min-height:56px; padding:12px; border-radius:8px; background:#243b35; }
+  .web-site #sec-story #view .sc-menu-i.is-on { background:#385048; border-left:3px solid #ddc195; }
+  .web-site #sec-story #view .sc-menu-k { font-size:17px; line-height:24px; }
+  .web-site #sec-story #view .sc-menu-v { font-size:13px; line-height:20px; }
+  .web-site #sec-story #view .sc-focus { width:auto!important; flex:0 1 auto; padding:8px 12px; font-size:14px; line-height:20px; border-radius:8px; background:#243b35; box-shadow:none; }
+  .web-site #sec-story #view .sc-shot { width:100%!important; height:200px!important; }
+  .web-site #sec-story #view .sc-shot img.is-at { position:static; width:100%!important; height:100%!important; object-fit:contain; }
+  .web-site #sec-story #view .sc-picks3 { display:grid; grid-template-columns:1fr; grid-template-rows:none; gap:12px; }
+  .web-site #sec-story #view .sc-pick3 { min-height:360px; padding:20px; }
+  .web-site #sec-story #view .sc-pick3-t { font-size:24px; line-height:30px; }
+  .web-site #sec-story #view .sc-pick3-p { font-size:16px; line-height:24px; margin-top:12px; }
+  .web-site #sec-story #view .sc-lead2-k, .web-site #sec-story #view .sc-lead2-v { font-size:16px; line-height:24px; }
+  .web-site #sec-story #view .sc-quality-next { height:auto; flex-direction:column; gap:8px; }
+  .web-site #sec-story #view .sc-quality-influence { position:fixed; inset:0; z-index:80; border-radius:0; overflow:auto; background:#0c1813; }
+  .web-site #sec-story #view .sc-quality-infographic { position:relative; left:auto; top:auto; width:100%; min-width:720px; height:auto; margin:64px 0 16px; object-fit:contain; }
+  .web-site #sec-story #view .sc-quality-close { position:fixed; left:auto; right:12px; top:12px; width:44px; height:44px; padding:10px; background:#243b35; }
+}
+@media (min-width:640px) and (max-width:1100px) {
+  .web-site #sec-story #view { padding:32px 24px; gap:20px; }
+  .web-site #sec-story #view > .sc-col, .web-site #sec-story #view > .sc-box { width:calc(50% - 10px)!important; flex:1 1 40%; }
+  .web-site #sec-story #view .sc-tiles { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .web-site #sec-story #view .sc-tile { display:flex; }
+  .web-site #sec-story #view .sc-tile-pic { width:100%; height:140px; }
+  .web-site #sec-monitoring #card, .web-site #sec-globe #card { padding:32px 24px; }
+  .web-site #sec-monitoring #card .mn-col, .web-site #sec-monitoring #card .mn-metrics { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .web-site #sec-monitoring #card .mn-top { grid-column:1/-1; }
+  .web-site .web-nav { padding-inline:max(24px,calc((100vw - 720px)/2)); }
+  .web-site #sec-globe #card .globe-slot { height:480px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .web-site *, .web-site *::before, .web-site *::after { animation:none!important; transition:none!important; }
+}

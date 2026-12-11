@@ -1,0 +1,1465 @@
+/* ===================================================================
+   Раздел «Мониторинг зерна РФ» — три экрана на одной подложке:
+
+     scr-map        карта госмониторинга (кадр 23-monitoring)
+     scr-region     карточка выбранного региона (кадр 24-region)
+     scr-presence   «Регионы присутствия ЦОК АПК» (кадр 03b-regions)
+
+   Все размеры сняты с кадров фигмы docs/mockup/concept-18-09
+   (*.png — картинка, *.code.txt — разметка кадра с координатами).
+   Кадр нарисован в поле 1920x1080, а интерфейс лежит на карточке
+   1888x1048 с отступом 16 px от краёв и радиусом 32. Карточку мы
+   повторяем (как и соседний раздел «Маршруты экспорта»), поэтому все
+   координаты ниже отсчитываются от неё: у элементов, которые в кадре
+   стояли вне карточки, из координат вычтены эти 16 px.
+
+   Шрифт Inter подключается в styles/story-theme.css (@font-face);
+   его правила действуют только внутри #sec-story, поэтому переменные
+   кита продублированы здесь под префиксом --mn-*.
+
+   Вся вёрстка в координатах 1920x1080, #stage масштабируется под окно
+   (src/monitoring.js, fitStage).
+   =================================================================== */
+
+/* ---------------------------- переменные ---------------------------- */
+
+#sec-monitoring {
+  --mn-map-image: url(../assets/photos/concept/mon-map-bg.webp);
+  --mn-gold: #ddc195;
+  --mn-text: #ffffff;
+  --mn-muted: rgba(255, 255, 255, .7);
+  --mn-bg: #0e2b2e;              /* подложка карты */
+  --mn-bg-region: #0c1813;       /* подложка экрана региона */
+
+  /* стекло панелей: светлая заливка 10 % и размытие 35 */
+  --mn-panel: rgba(246, 246, 246, .1);
+  --mn-blur: blur(35px);
+  --mn-r: 24px;
+  --mn-pad: 32px;
+
+  /* кнопки карты (зеленоватое стекло) и «призрачные» кнопки экранов */
+  --mn-btn-map: rgba(107, 148, 76, .2);
+  --mn-btn-ghost: rgba(246, 246, 246, .01);
+  --mn-btn-line: inset 0 0 4px rgba(255, 255, 255, .25),
+    inset 0 0 35px rgba(255, 255, 255, .15);
+
+  --mn-bar-track: #1c3d26;
+  --mn-bar-fill: #ebc669;
+  --mn-scroll-track: rgba(100, 140, 27, .15);
+  --mn-scroll-thumb: #43744b;
+
+  font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+  font-weight: 400;
+  color: var(--mn-text);
+}
+
+/* Карточка кадра: в макетах интерфейс лежит на прямоугольнике
+   1888x1048 с отступом 16 px от краёв и радиусом 32 — так же сделан
+   соседний раздел «Маршруты экспорта». Все координаты ниже —
+   внутри этой карточки.
+   Фон — фактура из слоя кадра (тёмная зелень с горизонталями);
+   звёздной россыпи в новом дизайне нет. */
+#sec-monitoring #card {
+  inset: 16px;
+  border-radius: 32px;
+  background-color: var(--mn-bg);
+  background-image: var(--mn-map-image);
+  background-size: cover;
+  background-position: center;
+}
+#sec-monitoring #stars { display: none; }
+/* Регионы присутствия — свой фон по кадру 553:1029 (правка 30.09):
+   размытое светлое пятно и рельеф с прозрачностью, собраны из слоёв
+   кадра в одну картинку по размеру карточки. Сквозь полупрозрачные
+   регионы без филиалов он и просвечивает. */
+#sec-monitoring.on-presence #card {
+  background-image: var(--mn-map-image);
+  background-size: 2060px 1144px;
+}
+body.mon-screen { background: #141d23; }
+
+#sec-monitoring #loading {
+  border-radius: 32px;
+  background: var(--mn-bg);
+  font-family: inherit;
+  color: var(--mn-muted);
+}
+
+/* Экраны лежат друг на друге и переключаются прозрачностью:
+   видимость нужна, чтобы скрытый экран не ловил касания. */
+.mon-scr {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity .28s ease, visibility .28s;
+}
+.mon-scr.is-on { opacity: 1; visibility: visible; }
+
+/* Экраны с картой — прозрачная плёнка поверх холста: сама плёнка касания
+   пропускает (иначе карта и кнопки масштаба под ней не нажимаются),
+   ловят их только панели и кнопки внутри. */
+#scr-map, #scr-presence { pointer-events: none; }
+#scr-map > *, #scr-presence > * { pointer-events: auto; }
+#scr-map > .map-hint, #scr-presence > .map-hint { pointer-events: none; }
+
+/* ------------------------------ общее ------------------------------ */
+
+#sec-monitoring .mn-panel {
+  position: absolute;
+  z-index: 5;
+  padding: var(--mn-pad);
+  border-radius: var(--mn-r);
+  background: var(--mn-panel);
+  -webkit-backdrop-filter: var(--mn-blur);
+  backdrop-filter: var(--mn-blur);
+  color: var(--mn-text);
+}
+
+/* заголовок панели и крупное число с единицей */
+#sec-monitoring .mn-cap {
+  margin: 0;
+  font-size: 32px;
+  font-weight: 300;
+  line-height: 38.4px;
+  color: var(--mn-text);
+}
+#sec-monitoring .mn-num {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  font-size: 64px;
+  font-weight: 400;
+  line-height: 1.1;
+  color: var(--mn-text);
+  font-variant-numeric: tabular-nums;
+}
+#sec-monitoring .mn-num i {
+  font-style: normal;
+  font-size: 20px;
+  font-weight: 400;
+}
+#sec-monitoring .mn-note {
+  margin-top: 2px;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.4;
+  color: var(--mn-text);
+}
+
+/* кнопка-таблетка «Главное меню», «В Центр», «← К карте России» */
+#sec-monitoring .mn-btn {
+  position: absolute;
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 32px;
+  background: var(--mn-btn-ghost);
+  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
+  box-shadow: var(--mn-btn-line);
+  color: var(--mn-text);
+  font-family: inherit;
+  font-size: 24px;
+  font-weight: 300;
+  line-height: 32px;
+  cursor: pointer;
+  transition: background .18s ease;
+}
+#sec-monitoring .mn-btn:active { background: rgba(255, 255, 255, .12); }
+
+/* стеклянная кнопка карты: глобус и масштаб */
+#sec-monitoring .mn-round {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 32px;
+  background: var(--mn-btn-map);
+  -webkit-backdrop-filter: var(--mn-blur);
+  backdrop-filter: var(--mn-blur);
+  cursor: pointer;
+  transition: background .18s ease;
+}
+#sec-monitoring .mn-round:active { background: rgba(107, 148, 76, .38); }
+#sec-monitoring .mn-round svg { display: block; width: 48px; height: 48px; fill: #fff; }
+
+/* ==================== экран 23: карта госмониторинга ==================== */
+
+#sec-monitoring .mn-title {
+  position: absolute;
+  z-index: 6;
+  left: 48px;
+  top: 48px;
+  margin: 0;
+  font-size: 42px;
+  font-weight: 400;
+  line-height: 48px;
+  letter-spacing: 0;
+  text-transform: uppercase;
+  color: var(--mn-gold);
+  white-space: pre-line;
+}
+
+/* Вкладки «Госмониторинг зерна / Регионы присутствия» под заголовком
+   (макеты 25.09: 553:1480 и 553:1029). Плашка 677x64 с радиусом 20,
+   внутри две кнопки; выбранная светлее. На госмониторинге заголовок
+   в две строки, поэтому вкладки ниже, чем на регионах присутствия. */
+#sec-monitoring .mn-tabs {
+  position: absolute;
+  z-index: 6;
+  left: 50px;
+  top: 175px;
+  display: flex;
+  gap: 4px;
+  width: 677px;
+  height: 64px;
+  padding: 3px;
+  box-sizing: border-box;
+  border-radius: 20px;
+  background: rgba(22, 43, 41, .92);
+  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
+}
+#scr-presence .mn-tabs { left: 49px; top: 120px; }
+#sec-monitoring .mn-tab {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 17px;
+  background: none;
+  color: var(--mn-text);
+  font-family: inherit;
+  font-size: 20px;
+  font-weight: 300;
+  line-height: 28px;
+  cursor: pointer;
+  transition: background .18s ease;
+}
+#sec-monitoring .mn-tab.is-on { background: #2f4240; cursor: default; }
+#sec-monitoring .mn-tab:not(.is-on):active { background: rgba(47, 66, 64, .6); }
+
+/* поиск: одно поле «Поиск по регионам» слева от «Главного меню» */
+#sec-monitoring .mn-search {
+  position: absolute;
+  z-index: 6;
+  left: 833px;
+  top: 48px;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 691px;
+  height: 108px;
+  padding: 0 24px;
+  box-sizing: border-box;
+  border-radius: 32px;
+  background: rgba(15, 40, 28, .2);
+  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
+  box-shadow: var(--mn-btn-line);
+}
+#sec-monitoring .mn-search-ico {
+  flex: none;
+  width: 48px;
+  height: 48px;
+  fill: #fff;
+}
+#sec-monitoring .mn-search input {
+  flex: 1;
+  min-width: 0;
+  height: 48px;
+  border: 0;
+  outline: none;
+  background: none;
+  color: var(--mn-text);
+  font-family: inherit;
+  font-size: 24px;
+  font-weight: 300;
+}
+#sec-monitoring .mn-search input::placeholder { color: rgba(255, 255, 255, .4); }
+#sec-monitoring .mn-search input::-webkit-search-cancel-button { display: none; }
+
+/* «Главное меню» справа сверху — та же кнопка 300x108, что на глобусе.
+   Селектор с двумя id: в styles/app.css у #home-btn своя раскладка
+   для зелёной темы (слева внизу), и она перебивает класс. */
+#sec-monitoring #home-btn.mn-home {
+  left: 1540px;
+  right: auto;
+  top: 48px;
+  bottom: auto;
+  width: 300px;
+  height: 108px;
+  padding: 0;
+  border-radius: 32px;
+  background: rgba(15, 40, 28, .2);
+  font-size: 24px;
+  font-weight: 300;
+}
+
+/* Лента годов под картой: оформление повторяет ленту глобуса —
+   чип 48 px высотой, точка под ним и тонкая линия через всю панель. */
+#sec-monitoring .mn-timeline {
+  position: absolute;
+  z-index: 5;
+  left: 555px;
+  top: 876px;
+  width: 1170px;
+  height: 124px;
+  padding: 32px;
+  box-sizing: border-box;
+  border-radius: 24px;
+  background: var(--mn-panel);
+  -webkit-backdrop-filter: var(--mn-blur);
+  backdrop-filter: var(--mn-blur);
+}
+#sec-monitoring .mn-timeline::before {
+  content: "";
+  position: absolute;
+  left: 32px;
+  right: 32px;
+  top: 95px;
+  height: 1px;
+  background: rgba(255, 255, 255, .18);
+}
+#sec-monitoring .mn-years { display: flex; align-items: flex-start; gap: 4px; }
+#sec-monitoring .mn-year {
+  position: relative;
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  border: 0;
+  padding: 0;
+  background: none;
+  cursor: pointer;
+}
+#sec-monitoring .mn-year .yr {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 88px;          /* 12 чипов и 11 зазоров по 4 — ровно 1106 px */
+  height: 48px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, .05);
+  font-family: inherit;
+  font-size: 20px;
+  font-weight: 400;
+  line-height: 28px;
+  color: var(--mn-text);
+  font-variant-numeric: tabular-nums;
+}
+#sec-monitoring .mn-year .dot {
+  position: absolute;
+  top: 58px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .28);
+}
+#sec-monitoring .mn-year.is-on .yr { background: var(--mn-bar-fill); color: #10231F; }
+#sec-monitoring .mn-year.is-on .dot {
+  background: var(--mn-gold);
+  box-shadow: 0 0 12px rgba(242, 184, 75, .9);
+}
+/* год, которого нет в данных, не нажимается */
+#sec-monitoring .mn-year.is-off { opacity: .35; pointer-events: none; }
+
+/* левая колонка: сводка с листалкой, доля ГОСТ, топ-10 */
+
+#sec-monitoring .mn-col {
+  position: absolute;
+  z-index: 5;
+  left: 48px;
+  top: 255px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 463px;
+  /* ленты годов под картой в новом макете нет, поэтому колонка стала
+     выше: плашка «Всего по России» выросла под две цифры */
+  height: 777px;
+}
+#sec-monitoring .mn-col .mn-panel {
+  position: relative;
+  width: 463px;
+  box-sizing: border-box;
+}
+
+/* «Всего по России»: в новом макете внутри одной плашки две цифры —
+   валовой сбор и обследованный объём. Плашка от этого выше, а список
+   «Топ-10» ниже: высота всей колонки ограничена кадром. */
+#sec-monitoring .mn-total {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  height: 304px;
+  touch-action: pan-y;
+}
+#sec-monitoring .mn-total .mn-slot + .mn-slot { margin-top: 4px; }
+#sec-monitoring .mn-total .mn-note { margin-top: 4px; }
+#sec-monitoring .mn-gost { height: 148px; }
+
+/* Кадр нарисован в Akkurat, у нас Inter: у него выше линия прописных,
+   и строка внутри своей высоты стоит ниже. Эти сдвиги возвращают
+   заголовок, число и подпись ровно на места из кадра. */
+#sec-monitoring .mn-total .mn-cap,
+#sec-monitoring .mn-total .mn-num { margin-top: -4px; }
+#sec-monitoring .mn-gost .mn-num { margin-top: -8px; }
+
+/* макет 553:1480: цифры сводки чуть мельче (61 вместо 64), а единица
+   «тыс. т» при них совсем мелкая — 10 px; «%» у доли ГОСТ прежний.
+   Подпись прижата к цифре плотнее, вторая цифра ниже — места сняты
+   с кадра docs/mockup/figma-1920/27-monitoring-2026. */
+#sec-monitoring .mn-col .mn-num { font-size: 61px; }
+#sec-monitoring .mn-total .mn-num i { font-size: 10px; }
+#sec-monitoring .mn-total .mn-num { margin-top: 4px; }
+#sec-monitoring .mn-total .mn-note { margin-top: -5px; }
+#sec-monitoring .mn-total .mn-slot + .mn-slot { margin-top: 17px; }
+#sec-monitoring .mn-gost .mn-num { margin-top: -10px; }
+/* заголовок «Топ-10 регионов» в макете на кегль мельче и чуть выше */
+#sec-monitoring .mn-top .mn-top-head { font-size: 21px; margin: -1px 0 5px; }
+
+/* Высоты плашек колонки по макету 553:1480: 299 + 150 + 299, колонка
+   кончается в 36 px от низа кадра. Строки «Топ-10» 46 px через 6,
+   название ближе к верху строки, полоска под ним. */
+#sec-monitoring .mn-col { height: 756px; }
+#sec-monitoring .mn-col .mn-total { height: 299px; }
+#sec-monitoring .mn-col .mn-gost { height: 150px; }
+#sec-monitoring .mn-col .mn-top { height: 299px; }
+#sec-monitoring .mn-gost .mn-num { margin-top: -6px; }
+#sec-monitoring .mn-top .mn-top-list { gap: 6px; }
+#sec-monitoring .mn-top .t-row { height: 46px; }
+#sec-monitoring .mn-top .t-main { padding: 7px 16px 0; gap: 5px; }
+/* цифры сводки: в кадре Akkurat, у Inter цифры шире — чуть сжимаем */
+#sec-monitoring .mn-col .mn-num { letter-spacing: -.035em; gap: 6px; }
+#sec-monitoring .mn-total .mn-num i { font-size: 11px; letter-spacing: 0; }
+
+#sec-monitoring .mn-top {
+  flex: none;
+  height: 317px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+#sec-monitoring .mn-top-head {
+  font-size: 22px;
+  font-weight: 400;
+  line-height: 1.3;
+  color: var(--mn-text);
+}
+/* Список строк. Полосу прокрутки рисуем сами (нативную Chrome на стенде
+   показывает по-своему, а в macOS её вовсе не видно): в кадре это
+   дорожка 8x334 с радиусом 30 в 22 px от правого края панели, бегунок
+   #43744b. Ширина строки в кадре — 411 (475 − 2x32). */
+#sec-monitoring .mn-top-list {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: none;
+}
+#sec-monitoring .mn-top-list::-webkit-scrollbar { width: 0; height: 0; display: none; }
+
+#sec-monitoring .mn-sb {
+  position: absolute;
+  right: 22px;
+  top: 90px;
+  bottom: 32px;
+  width: 8px;
+  border-radius: 30px;
+  background: var(--mn-scroll-track);
+  pointer-events: none;
+}
+#sec-monitoring .mn-sb > i {
+  position: absolute;
+  left: 0;
+  width: 8px;
+  border-radius: 30px;
+  background: var(--mn-scroll-thumb);
+}
+#sec-monitoring .mn-sb.is-off { display: none; }
+
+#sec-monitoring .t-row {
+  flex: none;
+  display: flex;
+  gap: 4px;
+  height: 48px;
+  align-items: stretch;
+  box-sizing: border-box;
+  border: 0;
+  padding: 0;
+  background: none;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+#sec-monitoring .t-rk {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 51px;
+  border-radius: 16px;
+  background: var(--mn-panel);
+  -webkit-backdrop-filter: blur(25px);
+  backdrop-filter: blur(25px);
+  font-size: 14px;
+  color: var(--mn-text);
+  font-variant-numeric: tabular-nums;
+}
+#sec-monitoring .t-main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 16px;
+  border-radius: 16px;
+  background: var(--mn-panel);
+  -webkit-backdrop-filter: blur(25px);
+  backdrop-filter: blur(25px);
+}
+#sec-monitoring .t-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--mn-text);
+}
+#sec-monitoring .t-line .nm {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#sec-monitoring .t-line .vl { flex: none; font-variant-numeric: tabular-nums; }
+#sec-monitoring .t-bar {
+  height: 6px;
+  border-radius: 6px;
+  background: var(--mn-bar-track);
+  overflow: hidden;
+}
+#sec-monitoring .t-bar i {
+  display: block;
+  height: 100%;
+  border-radius: 6px;
+  background: var(--mn-bar-fill);
+  transition: width .5s ease;
+}
+#sec-monitoring .t-row.is-hot .t-main,
+#sec-monitoring .t-row:active .t-main { background: rgba(246, 246, 246, .2); }
+
+#sec-monitoring .t-empty {
+  padding: 8px 4px;
+  font-size: 16px;
+  line-height: 24px;
+  color: var(--mn-muted);
+}
+
+/* легенда и подсказка */
+
+/* условные обозначения: в макете они стоят у нижнего края сцены,
+   на одной линии с подсказкой справа (ленту годов, над которой они
+   висели раньше, из кадра убрали) */
+#sec-monitoring .mn-legend {
+  position: absolute;
+  z-index: 5;
+  /* макет 553:1480: легенда слева под картой, рядом с колонкой панелей */
+  left: 563px;
+  top: 901px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+#sec-monitoring .mn-legend span {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 20px;
+  font-weight: 300;
+  line-height: 28px;
+  color: var(--mn-text);
+}
+/* квадратики легенды — цвета заливки карты, рамка 2 px приглушённым
+   золотом (по пикселям кадра 27-monitoring-2026) */
+#sec-monitoring .mn-legend i {
+  flex: none;
+  width: 30px;
+  height: 20px;
+  border: 2px solid rgba(229, 199, 115, .5);
+  border-radius: 4px;
+  box-sizing: border-box;
+}
+#sec-monitoring .mn-legend .is-data { background: #144434; }
+#sec-monitoring .mn-legend .is-none { background: #2a3533; }
+/* сильная пшеница — золотой колосок, тот же, что на карте, но крупнее:
+   16x40, по оси квадратиков соседних строк */
+#sec-monitoring .mn-legend .is-rye {
+  flex: none;
+  width: 30px;
+  height: 40px;
+  margin: -6px 0;
+  fill: #e6b416;
+}
+
+#sec-monitoring .map-hint {
+  position: absolute;
+  z-index: 5;
+  /* подсказка правее легенды, у нижнего края, левее кнопок масштаба
+     (макет 553:1480) */
+  left: 1182px;
+  top: 986px;
+  font-size: 23px;
+  font-weight: 400;
+  line-height: 1.2;
+  white-space: nowrap;
+  color: var(--mn-text);
+}
+
+/* -------------------------- карта на холсте --------------------------
+   Один холст во весь экран на два экрана сразу: госмониторинг
+   и регионы присутствия. Панели лежат поверх. */
+
+#sec-monitoring #map-box {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  opacity: 1;
+  transition: opacity .28s ease;
+}
+#sec-monitoring.on-region #map-box { opacity: 0; pointer-events: none; }
+
+#sec-monitoring #map {
+  position: absolute;
+  inset: 0;
+  width: 1888px;
+  height: 1048px;
+  display: block;
+  touch-action: none;
+  cursor: pointer;
+}
+
+/* подпись региона под пальцем */
+#sec-monitoring .mn-tip {
+  position: absolute;
+  z-index: 5;
+  padding: 10px 18px;
+  border-radius: 16px;
+  background: rgba(14, 43, 46, .88);
+  -webkit-backdrop-filter: blur(24px);
+  backdrop-filter: blur(24px);
+  box-shadow: inset 0 0 0 1px rgba(229, 199, 115, .3);
+  font-size: 20px;
+  font-weight: 300;
+  color: var(--mn-text);
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate(-50%, -140%);
+  transition: opacity .16s ease;
+}
+#sec-monitoring .mn-tip.is-on { opacity: 1; }
+#sec-monitoring .mn-tip b {
+  margin-left: 10px;
+  font-weight: 400;
+  color: var(--mn-gold);
+  font-variant-numeric: tabular-nums;
+}
+
+/* выноска у выбранного региона присутствия: подпись и линия к контуру.
+   В макете 553:1029 подпись узкая, «Московская / область» в две строки */
+/* Выноска выбранного региона — по кадру 553:1029: подпись в две строки
+   (ширина блока 150 — «Московская / область» переносится, как в кадре),
+   под ней линия #FFE6AD (0,9) толщиной 1,8, которая у самой точки
+   филиала ломается и доходит до неё наискось. Линию рисует svg, путь
+   считает placeCall() в monitoring.js. */
+#sec-monitoring .mn-call {
+  position: absolute;
+  z-index: 4;
+  width: 150px;
+  font-size: 20px;
+  font-weight: 300;
+  line-height: 24px;
+  color: var(--mn-text);
+  text-shadow: 0 1px 4px rgba(0, 10, 8, .9);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .28s ease;
+}
+#sec-monitoring .mn-call.is-on { opacity: 1; }
+#sec-monitoring .mn-call-line {
+  position: absolute;
+  left: 0;
+  top: 0;
+  overflow: visible;
+}
+#sec-monitoring .mn-call-line path {
+  fill: none;
+  stroke: #FFE6AD;
+  stroke-opacity: .9;
+  stroke-width: 1.8;
+}
+
+/* кнопки масштаба справа снизу */
+#sec-monitoring #map-tools {
+  position: absolute;
+  right: 48px;
+  bottom: 48px;
+  z-index: 6;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+#sec-monitoring #zoom-reset {
+  width: 48px;
+  height: 48px;
+  border: 0;
+  padding: 0;
+  background: none;
+  cursor: pointer;
+}
+#sec-monitoring #zoom-reset svg { display: block; width: 48px; height: 48px; fill: #fff; }
+#sec-monitoring .mn-zooms { display: flex; flex-direction: column; gap: 4px; }
+#sec-monitoring .mn-zooms .mn-round { width: 86px; height: 80px; }
+#sec-monitoring.on-region #map-tools { display: none; }
+
+/* на регионах присутствия кнопок две, они меньше и стоят слева
+   от карточки филиала, у её нижнего края (макет 553:1029) */
+#sec-monitoring.on-presence #map-tools {
+  right: 536px;
+  bottom: 45px;
+  gap: 11.2px;
+}
+#sec-monitoring.on-presence #zoom-reset { display: none; }
+#sec-monitoring.on-presence .mn-zooms { gap: 11.2px; }
+#sec-monitoring.on-presence .mn-zooms .mn-round {
+  width: 62.3px;
+  height: 60.9px;
+  border-radius: 22.4px;
+  background: var(--mn-panel);
+  -webkit-backdrop-filter: blur(24.5px);
+  backdrop-filter: blur(24.5px);
+}
+#sec-monitoring.on-presence .mn-zooms .mn-round svg { width: 33.6px; height: 33.6px; }
+
+/* ==================== экран 24: выбранный регион ==================== */
+
+#sec-monitoring .mn-scene {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: var(--mn-bg-region);
+}
+#sec-monitoring .mn-scene video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* мягкое свечение по краям кадра, как в макете */
+#sec-monitoring .mn-scene::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  box-shadow: inset 0 0 250px #172d31;
+  pointer-events: none;
+}
+
+#sec-monitoring .mn-eyebrow {
+  position: absolute;
+  z-index: 6;
+  left: 48px;
+  top: 48px;
+  font-size: 20px;
+  font-weight: 300;
+  line-height: 28px;
+  text-transform: uppercase;
+  color: var(--mn-muted);
+}
+#sec-monitoring .mn-title-reg {
+  position: absolute;
+  z-index: 6;
+  left: 48px;
+  top: 94px;
+  margin: 0;
+  width: 680px;
+  font-size: 42px;
+  font-weight: 400;
+  line-height: 48px;
+  text-transform: uppercase;
+  color: var(--mn-gold);
+}
+#sec-monitoring .mn-sub {
+  position: absolute;
+  z-index: 6;
+  left: 48px;
+  top: 214px;
+  width: 960px;
+  font-size: 20px;
+  font-weight: 300;
+  line-height: 28px;
+  color: var(--mn-muted);
+  /* в кадре вокруг разделителя по два пробела */
+  white-space: pre-wrap;
+}
+/* «Мягкая пшеница / Твёрдая пшеница» в подписи региона — переключатель
+   вида пшеницы по клику (правка заказчика 29.09). Кнопки встроены прямо
+   в строку подписи, поэтому шрифт и цвет наследуют mn-sub, а текущий
+   выбор выделяется золотом — тем же приёмом, что и mn-tab.is-on выше. */
+#sec-monitoring .mn-kind-btn {
+  border: 0;
+  margin: 0 -6px;
+  padding: 2px 6px;
+  border-radius: 10px;
+  background: none;
+  font: inherit;
+  color: var(--mn-muted);
+  cursor: pointer;
+}
+#sec-monitoring .mn-kind-btn.is-on {
+  color: var(--mn-gold);
+  cursor: default;
+}
+#sec-monitoring .mn-kind-btn:not(.is-on):not(.is-off):active { background: rgba(47, 66, 64, .6); }
+/* вида пшеницы, по которому у региона в этом году нет цифр, кнопка
+   не открывает — гасим её так же, как mn-year.is-off и card-key.is-off */
+#sec-monitoring .mn-kind-btn.is-off { opacity: .35; cursor: default; }
+#sec-monitoring .mn-kind-sep { color: var(--mn-muted); }
+
+#sec-monitoring .mn-home-reg { left: 1540px; top: 48px; width: 300px; height: 108px; }
+#sec-monitoring .mn-back { left: 48px; top: 922px; width: 480px; height: 78px; }
+
+/* две панели объёмов слева */
+#sec-monitoring .mn-metrics {
+  position: absolute;
+  z-index: 5;
+  left: 48px;
+  top: 294px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+#sec-monitoring .mn-metrics .mn-panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 26px;
+  width: 400px;
+  height: 211px;
+  box-sizing: border-box;
+}
+/* содержимое выше 211 px не должно ужиматься: в кадре оно просто
+   занимает нижний отступ панели */
+#sec-monitoring .mn-metrics .mn-panel > * { flex: none; }
+#sec-monitoring .mn-metrics .mn-num { font-size: 42px; line-height: 48px; }
+/* интерлиньяж задан в пикселях и наследуется единицей как есть: без
+   этой строки строка числа становится выше своих 48 px */
+#sec-monitoring .mn-metrics .mn-num i { font-weight: 300; line-height: 1; }
+#sec-monitoring .mn-metrics .mn-note {
+  /* в кадре подпись отбита от числа теми же 26 px, что и всё в панели */
+  margin-top: 26px;
+  font-size: 20px;
+  font-weight: 300;
+  line-height: 28px;
+  color: var(--mn-muted);
+}
+
+/* ---- правая колонка карточки региона ----
+   Классы зерна и основные показатели стоят друг под другом и видны
+   одновременно (решение заказчика 21.09: классы не должны пропадать).
+   Колонка занимает всю высоту кадра от заголовка до нижнего поля,
+   как левая; панель показателей — фиксированной высоты, панель классов
+   берёт ровно столько, сколько нужно её списку, и при пяти классах
+   список внутри прокручивается. */
+#sec-monitoring .mn-right {
+  position: absolute;
+  z-index: 5;
+  left: 1264px;
+  top: 190px;
+  width: 576px;
+  /* до 1026 px: нижнее поле как у левой колонки, с запасом на случай,
+     когда между панелями встаёт плашка сильной пшеницы */
+  height: 836px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+/* справа только классы зерна (боевая раскладка, monitoring.specsPanel:
+   false): панель стоит на макетном месте, высота по содержимому, но не
+   меньше минимума — чтобы при двух классах она не выглядела огрызком */
+#sec-monitoring .mn-right.is-solo { top: 254px; height: 762px; }
+#sec-monitoring .mn-right.is-solo .mn-cls { min-height: 380px; }
+/* места снова много — строки классов просторные, как в макете */
+#sec-monitoring .mn-right.is-solo .c-row { height: 64px; }
+
+/* панель классов зерна */
+#sec-monitoring .mn-cls,
+#sec-monitoring .mn-spec {
+  position: relative;
+  left: auto;
+  top: auto;
+  width: 100%;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  overflow: hidden;
+}
+/* классы: высота по содержимому, лишнее место не занимаем */
+#sec-monitoring .mn-cls { flex: 0 1 auto; min-height: 0; padding: 22px 32px; gap: 10px; }
+/* показатели: высота по содержимому, но сжиматься им нечем */
+#sec-monitoring .mn-spec { flex: none; padding: 16px 32px; gap: 8px; }
+/* В кадре у заголовка и у подписи над списком фиксированная высота 40 px
+   (подпись в два ряда из неё выходит) — от этого зависит, где начинается
+   список классов. Ничто внутри панели не ужимается. */
+#sec-monitoring .mn-cls > *,
+#sec-monitoring .mn-spec > * { flex: none; }
+#sec-monitoring .mn-cls .mn-cap { height: 38px; }
+/* заголовок панели показателей ниже: колонка плотная */
+#sec-monitoring .mn-spec .mn-cap { height: 34px; }
+#sec-monitoring .mn-cls-sub {
+  /* в подписи две строки («Доля от обследованного объёма» и объём),
+     поэтому высота по содержимому, а не фиксированная */
+  height: auto;
+  font-size: 20px;
+  font-weight: 300;
+  line-height: 28px;
+  color: var(--mn-muted);
+  white-space: pre-line;
+}
+#sec-monitoring .mn-cls-list {
+  flex: 0 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  /* запас, чтобы последняя строка не задевала край при прокрутке */
+  padding-bottom: 4px;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+#sec-monitoring .c-row {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  /* в строке две линии текста: «Класс N» и объём под ним */
+  height: 60px;
+}
+#sec-monitoring .c-name {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+#sec-monitoring .c-name b {
+  font-size: 24px;
+  font-weight: 400;
+  line-height: 28.8px;
+  color: var(--mn-text);
+}
+#sec-monitoring .c-name span {
+  font-size: 20px;
+  font-weight: 300;
+  line-height: 28px;
+  color: var(--mn-muted);
+  font-variant-numeric: tabular-nums;
+}
+#sec-monitoring .c-pct {
+  font-size: 32px;
+  font-weight: 300;
+  line-height: 38.4px;
+  color: var(--mn-text);
+  font-variant-numeric: tabular-nums;
+}
+#sec-monitoring .mn-cls-foot {
+  font-size: 20px;
+  font-weight: 300;
+  line-height: 28px;
+  color: var(--mn-muted);
+}
+#sec-monitoring .mn-spec .mn-cls-sub {
+  height: auto;
+  font-size: 16px;
+  line-height: 22px;
+}
+#sec-monitoring .mn-spec .mn-cls-foot { font-size: 17px; line-height: 22px; }
+
+/* плашка «сильная пшеница»: тёмное стекло между классами зерна
+   и основными показателями, в общем потоке правой колонки. Видна только
+   у регионов с признаком и только при monitoring.strongNote: true —
+   класс is-on ставит src/monitoring.js */
+#sec-monitoring .mn-strong {
+  position: relative;
+  left: auto;
+  top: auto;
+  flex: none;
+  width: 100%;
+  box-sizing: border-box;
+  /* колонка плотная: когда плашку включают, она забирает место
+     у списка классов, поэтому сама она компактная */
+  padding: 8px 24px;
+  display: none;
+  font-size: 17px;
+  font-weight: 300;
+  line-height: 22px;
+  color: var(--mn-text);
+}
+#sec-monitoring .mn-strong.is-on { display: block; }
+
+/* ---- плашка-переключатель «Основные показатели» в левой колонке ----
+   Третья панель колонки: заголовок и крупное число ведущего показателя
+   (белка). Ниже колонки стоит кнопка «К карте России» (922 px), поэтому
+   плашка ниже соседних — высота по содержимому. */
+#sec-monitoring .mn-metrics .mn-key {
+  height: auto;
+  min-height: 0;
+  padding: 24px 32px;
+  gap: 12px;
+  text-align: left;
+  border: 1px solid transparent;
+  font-family: inherit;
+  cursor: pointer;
+  transition: background .2s ease, box-shadow .2s ease, border-color .2s ease;
+}
+/* заголовок плашки уже соседних (панель всего 400 px) — в одну строку */
+#sec-monitoring .mn-key .mn-cap {
+  font-size: 28px;
+  line-height: 34px;
+  white-space: nowrap;
+}
+#sec-monitoring .mn-key .mn-note { margin-top: 4px; }
+/* смена показателя по метке у зерна: короткое мягкое появление,
+   чтобы было видно, что плашка отреагировала */
+@keyframes mn-key-in {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}
+#sec-monitoring .mn-key #key-body.is-new { animation: mn-key-in .22s ease; }
+/* длинные значения («737,0 г/л») и названия («число падения»)
+   не переносим и не режем */
+#sec-monitoring .mn-key .mn-num { white-space: nowrap; }
+#sec-monitoring .mn-key .mn-note { white-space: nowrap; }
+/* выбранная плашка: светлее соседних, с голубоватой подсветкой и рамкой */
+/* показателей по региону нет — плашка гаснет и не нажимается */
+#sec-monitoring .mn-key.is-off { opacity: .55; cursor: default; }
+
+/* строка списка про регион без цифр: приглушена, карточки за ней нет */
+#sec-monitoring .t-row.is-dim { opacity: .55; }
+#sec-monitoring .t-row.is-dim .vl { color: var(--mn-muted); }
+#sec-monitoring .mn-key.is-pick {
+  background: rgba(190, 228, 240, .18);
+  border-color: rgba(168, 214, 232, .5);
+  box-shadow: 0 0 48px rgba(130, 200, 228, .28);
+}
+
+/* ---- панель «Основные показатели» ----
+   Пять строк: кружок с номером метки, название и значение. Строки
+   выбираются и здесь, и метками вокруг зерна. */
+#sec-monitoring .mn-cls.is-off,
+#sec-monitoring .mn-spec.is-off { display: none; }
+#sec-monitoring .mn-spec-list {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+#sec-monitoring .k-row {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  height: 38px;
+  /* правое поле больше левого: значение не должно липнуть к краю */
+  padding: 0 16px 0 10px;
+  box-sizing: border-box;
+  border: 0;
+  border-radius: 16px;
+  background: none;
+  font-family: inherit;
+  text-align: left;
+  color: var(--mn-text);
+  cursor: pointer;
+  transition: background .18s ease;
+}
+#sec-monitoring .k-row.is-on { background: rgba(190, 228, 240, .16); }
+#sec-monitoring .k-name { display: flex; align-items: center; gap: 12px; min-width: 0; }
+/* номер метки кружком слева — как у меток вокруг зерна */
+#sec-monitoring .k-num {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .1);
+  font-size: 16px;
+  font-weight: 300;
+  line-height: 1;
+  color: var(--mn-muted);
+}
+#sec-monitoring .k-row.is-on .k-num {
+  background: rgba(190, 228, 240, .3);
+  color: var(--mn-text);
+}
+#sec-monitoring .k-name b {
+  font-size: 22px;
+  font-weight: 400;
+  line-height: 26px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#sec-monitoring .k-val {
+  flex: none;
+  font-size: 26px;
+  font-weight: 300;
+  line-height: 30px;
+  color: var(--mn-gold);
+  font-variant-numeric: tabular-nums;
+}
+
+/* метки-цифры вокруг цилиндра: кружок и подпись над ним */
+#sec-monitoring .mn-marks { position: absolute; inset: 0; z-index: 4; }
+#sec-monitoring .mn-mark {
+  position: absolute;
+  width: 56px;
+  height: 56px;
+  border: 0;
+  padding: 0;
+  border-radius: 999px;
+  background: var(--mn-panel);
+  -webkit-backdrop-filter: var(--mn-blur);
+  backdrop-filter: var(--mn-blur);
+  color: var(--mn-text);
+  font-family: inherit;
+  font-size: 24px;
+  font-weight: 400;
+  line-height: 28.8px;
+  cursor: pointer;
+  transition: background .18s ease, box-shadow .18s ease;
+}
+#sec-monitoring .mn-mark-lab {
+  position: absolute;
+  height: 28px;
+  font-size: 20px;
+  font-weight: 300;
+  line-height: 28px;
+  text-align: center;
+  color: var(--mn-muted);
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+#sec-monitoring .mn-mark.is-on {
+  background: rgba(221, 193, 149, .3);
+  box-shadow: 0 0 28px rgba(221, 193, 149, .3);
+}
+#sec-monitoring .mn-mark.is-off { opacity: .45; pointer-events: none; }
+
+/* ============== экран «Регионы присутствия ЦОК АПК» ============== */
+
+#sec-monitoring .pres-title {
+  position: absolute;
+  z-index: 6;
+  left: 48px;
+  top: 48px;
+  margin: 0;
+  font-size: 42px;
+  font-weight: 400;
+  line-height: 48px;
+  text-transform: uppercase;
+  color: var(--mn-gold);
+}
+/* «В Центр» в макете 553:1029 стоит на 16 px правее и ниже,
+   чем «Главное меню» на госмониторинге */
+#sec-monitoring .mn-hub { left: 1556px; top: 64px; width: 298px; height: 106px; }
+
+#sec-monitoring .mn-pres-cap {
+  position: absolute;
+  z-index: 5;
+  left: 1402px;
+  top: 206px;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 19.6px;
+  letter-spacing: .98px;
+  text-transform: uppercase;
+  color: var(--mn-gold);
+}
+
+/* Высота карточки — по содержимому, но не ниже нижнего края кадра
+   (32 px от края карточки кадра, как в макете: у Москвы с контактами
+   плашка доходит ровно до него). Что не влезло — листается пальцем
+   внутри карточки. */
+#sec-monitoring .mn-pres {
+  left: 1370px;
+  top: 238px;
+  width: 470px;
+  max-height: 778px;
+  border-radius: 32px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  scrollbar-width: none;
+}
+#sec-monitoring .mn-pres::-webkit-scrollbar { width: 0; height: 0; display: none; }
+#sec-monitoring .mn-pres > * { flex: none; }
+/* своя полоса прокрутки карточки: место и высоту ставит syncPresBar */
+#sec-monitoring .mn-pres-sb {
+  left: 1822px;
+  right: auto;
+  bottom: auto;
+  z-index: 6;
+  width: 6px;
+}
+#sec-monitoring .mn-pres-sb > i { width: 6px; }
+/* крестик в правом верхнем углу карточки: зона касания 56x56 —
+   стенд сенсорный. Прячет карточку вместе с подписью «Выбранный
+   регион» (класс pres-card-off на обёртке раздела) */
+#sec-monitoring .mn-pres-close {
+  position: absolute;
+  z-index: 7;
+  left: 1776px;
+  top: 254px;
+  width: 56px;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(20, 32, 28, .72);
+  -webkit-backdrop-filter: var(--mn-blur);
+  backdrop-filter: var(--mn-blur);
+  box-shadow: var(--mn-btn-line);
+  cursor: pointer;
+  transition: opacity .22s ease, background .18s ease;
+}
+#sec-monitoring .mn-pres-close svg { width: 28px; height: 28px; fill: var(--mn-text); }
+#sec-monitoring .mn-pres-close:active { background: rgba(40, 60, 50, .85); }
+
+/* карточка убрана крестиком: не видна и не ловит касания — карта
+   под ней (Приморский и Хабаровский края) снова кликается */
+#sec-monitoring.pres-card-off .mn-pres,
+#sec-monitoring.pres-card-off .mn-pres-cap,
+#sec-monitoring.pres-card-off .mn-pres-sb,
+#sec-monitoring.pres-card-off .mn-pres-close {
+  opacity: 0;
+  pointer-events: none;
+}
+#sec-monitoring .mn-pres,
+#sec-monitoring .mn-pres-cap,
+#sec-monitoring .mn-pres-sb {
+  transition: opacity .22s ease;
+}
+
+/* справа у названия место под крестик: длинное название
+   («Головной офис ЦОК АПК») переносится, а не заходит под него */
+#sec-monitoring .mn-pres-name {
+  margin: 2px 0 0;
+  padding-right: 48px;
+  font-size: 32px;
+  font-weight: 300;
+  line-height: 38.4px;
+  color: var(--mn-text);
+}
+/* интерлиньяж 28, как в кадре: длинная карточка теперь листается */
+#sec-monitoring .mn-pres-body,
+#sec-monitoring .mn-pres-contacts {
+  font-size: 20px;
+  font-weight: 300;
+  line-height: 28px;
+  color: var(--mn-muted);
+  white-space: pre-line;
+  overflow-wrap: break-word;
+}
+/* контакты: адрес, пустая строка, телефоны столбиком, почта
+   с подчёркиванием (макет 553:1029) */
+#sec-monitoring .mn-pres-tel { margin-top: 28px; }
+#sec-monitoring .mn-pres-tel:first-child { margin-top: 0; }
+#sec-monitoring .mn-pres-mail {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  -webkit-user-select: text;
+  user-select: text;
+}
+#sec-monitoring .mn-pres-todo {
+  font-size: 20px;
+  font-weight: 300;
+  line-height: 28px;
+  color: var(--mn-gold);
+}
+
+/* слева внизу: «• 18 филиалов ЦОК АПК по всей России» над подсказкой;
+   точка — как точки лабораторий на карте. Приписку «Головной офис»
+   убрали по правке заказчика от 30.09 — вместе с отметкой на карте. */
+#sec-monitoring .pres-count {
+  position: absolute;
+  z-index: 5;
+  left: 49px;
+  top: 941px;
+  display: flex;
+  gap: 40px;
+  font-size: 20px;
+  font-weight: 300;
+  line-height: 28px;
+  color: var(--mn-text);
+  pointer-events: none;
+}
+#sec-monitoring .pres-count span { display: flex; align-items: center; gap: 9px; }
+#sec-monitoring .pres-count b { font-weight: inherit; }
+#sec-monitoring .pres-count i { flex: none; box-sizing: border-box; border-radius: 50%; }
+/* в легенде кадра 553:1029 — ровный кружок 11,7 px #FFF2B5, без ореола */
+#sec-monitoring .pres-count .is-lab {
+  width: 11.66px;
+  height: 11.66px;
+  background: #FFF2B5;
+}
+
+#sec-monitoring .pres-hint {
+  position: absolute;
+  z-index: 5;
+  left: 48px;
+  top: 982px;
+  width: 1170px;
+  font-size: 20px;
+  font-weight: 300;
+  line-height: 28px;
+  color: var(--mn-text);
+}
+
+/* -------------------------- пометка о данных --------------------------
+   Цифры в разделе демонстрационные — подпись стоит на всех экранах
+   и убирать её нельзя, пока не пришли настоящие данные. */
+
+#sec-monitoring .mn-demo {
+  position: absolute;
+  right: 48px;
+  bottom: 18px;
+  z-index: 6;
+  font-size: 14px;
+  font-weight: 300;
+  letter-spacing: .02em;
+  color: rgba(255, 255, 255, .45);
+}
+#sec-monitoring.on-map .mn-demo { right: 200px; }
+
+/* Нейтральные варианты карты: slate по умолчанию, navy и earth через palette. */
+#sec-monitoring { --mn-data: #144434; --mn-none: #2a3533; --mn-bg: #141d23; }
+#sec-monitoring:not(.on-presence) #card { background-image: var(--mn-map-image); background-size: 2060px 1144px; background-position: center; }
+#sec-monitoring[data-palette="navy"] { --mn-data: #29496f; --mn-none: #252b3c; --mn-bg: #111a31; }
+#sec-monitoring[data-palette="navy"]:not(.on-presence) #card { background-image: radial-gradient(ellipse at 62% 45%, #26395a, #141f37 50%, #0d1222); }
+#sec-monitoring[data-palette="earth"] { --mn-data: #695b45; --mn-none: #342f2b; --mn-bg: #241f1a; }
+#sec-monitoring[data-palette="earth"]:not(.on-presence) #card { background-image: radial-gradient(ellipse at 62% 45%, #4d4435, #2c2720 50%, #181613); }
+#sec-monitoring .mn-legend .is-data { background: var(--mn-data); }
+#sec-monitoring .mn-legend .is-none { background: var(--mn-none); }
+#sec-monitoring .mn-cls-sub:empty { display: none; }
+#sec-monitoring .mn-results { position: absolute; z-index: 12; left: 0; right: 0; top: 120px; max-height: 440px; overflow-y: auto; padding: 16px; border-radius: 24px; background: rgba(14,24,36,.98); border: 1px solid rgba(221,193,149,.45); box-shadow: 0 20px 55px rgba(0,0,0,.4); overscroll-behavior: contain; }
+#sec-monitoring .mn-results[hidden] { display: none; }
+#sec-monitoring .mn-result-count, #sec-monitoring .mn-result-empty { padding: 12px; font-size: 22px; color: var(--mn-muted); }
+#sec-monitoring .mn-result { display: flex; flex-direction: column; gap: 8px; width: 100%; padding: 18px; margin-top: 8px; border-radius: 16px; background: rgba(255,255,255,.08); text-align: left; color: white; font: inherit; font-size: 25px; }
+#sec-monitoring .mn-result:focus, #sec-monitoring .mn-result:active { outline: 2px solid var(--mn-gold); background: rgba(221,193,149,.15); }
+#sec-monitoring .mn-result small { font-size: 19px; color: var(--mn-muted); }
+
+/* 02.10: положение сводки, шесть видимых строк рейтинга и полупрозрачный рельеф. */
+#sec-monitoring .mn-col { top: 160px; height: 841px; }
+#sec-monitoring .mn-col .mn-top { height: 383px; }
+#sec-monitoring .mn-col .mn-num { font-weight: 400; }
+#sec-monitoring .mn-cap, #sec-monitoring .mn-note, #sec-monitoring .t-name, #sec-monitoring .t-value { font-weight: 300; }
+#sec-monitoring:not(.on-region):not([data-palette="navy"]):not([data-palette="earth"]) #card { background: #0e2b2e; overflow: hidden; }
+#sec-monitoring:not(.on-region):not([data-palette="navy"]):not([data-palette="earth"]) #card::before {
+  content: ''; position: absolute; inset: 0; background: var(--mn-map-image) center / 2060px 1144px;
+  opacity: .5; filter: brightness(.92) contrast(.8); pointer-events: none;
+}
+
+/* Нижние исходные слои под полупрозрачным рельефом: 703:2068 и 703:724. */
+#sec-monitoring { --mn-map-underlay: url(../assets/photos/concept/mon-underlay-02-10.webp); --mn-pres-underlay: url(../assets/photos/concept/seed-1-scene.webp); }
+#sec-monitoring.on-map:not([data-palette="navy"]):not([data-palette="earth"]) #card {
+  background: var(--mn-map-underlay) -16px -13px / 2776px 1106px no-repeat #0e2b2e;
+}
+#sec-monitoring.on-presence #card {
+  background: var(--mn-pres-underlay) -508px -388px / 2946px 1694px no-repeat #0e2b2e;
+}
+
+/* Regions of presence, Figma 753:1725. Coordinates are inside the 16px card inset. */
+#sec-monitoring .pres-transport { position: absolute; z-index: 5; left: 1085px; top: 238px; width: 277px; display: flex; flex-direction: column; gap: 8px; }
+#sec-monitoring .mn-transport-card { position: relative; width: 277px; height: 184px; box-sizing: border-box; padding: 32px; border-radius: 32px; }
+#sec-monitoring .mn-transport-card:last-child { height: 204px; }
+#sec-monitoring .mn-transport-card > img { display: block; }
+#sec-monitoring .mn-transport-row { display: flex; align-items: center; gap: 16px; margin-top: 16px; }
+#sec-monitoring .mn-transport-value { font-size: 64px; font-weight: 300; line-height: 64px; color: var(--mn-text); }
+#sec-monitoring .mn-transport-label { font-size: 20px; font-weight: 300; line-height: 28px; white-space: pre-line; color: var(--mn-muted); }
+#sec-monitoring .mn-pres { height: 780px; max-height: 780px; }
+#sec-monitoring .mn-pres-areas-title { font-size: 20px; line-height: 28px; font-weight: 600; color: var(--mn-muted); }
+#sec-monitoring .mn-pres-name { margin-top: 0; }
+#sec-monitoring .pres-count { left: 133px; top: 888px; flex-direction: column; gap: 14px; }
+#sec-monitoring .pres-count .is-transport { width: 11.66px; height: 11.66px; background: #59d692; }
+#sec-monitoring .pres-hint { left: 134px; top: 972px; width: 1170px; }
+#sec-monitoring.pres-card-off .pres-transport { opacity: 0; pointer-events: none; }
+
+#sec-monitoring .mn-pres, #sec-monitoring .mn-transport-card { background: rgba(246,246,246,.1); -webkit-backdrop-filter: blur(70px); backdrop-filter: blur(70px); }
+#sec-monitoring .mn-pres-areas-title + .mn-pres-body { margin-top: 12px; }
+
+#sec-monitoring.on-presence #map-tools, #sec-monitoring.on-presence .mn-pres-close { display: none; }
+#sec-monitoring.on-presence #card { background: #0e2b2e; }
+#sec-monitoring.on-presence #card::after {
+  content: ''; position: absolute; z-index: 0; left: -508px; top: -388px;
+  width: 2946px; height: 1694px;
+  background: var(--mn-pres-underlay) center / 100% 100% no-repeat;
+  filter: blur(250px); pointer-events: none;
+}
+#sec-monitoring.on-presence #card::before { z-index: 1; }
+
+/* Infrastructure from the customer's document, selected per branch. */
+#sec-monitoring .pres-transport { max-height: 780px; overflow-y: auto; overflow-x: hidden; scrollbar-width: thin; overscroll-behavior: contain; touch-action: pan-y; }
+#sec-monitoring .mn-transport-card { flex: none; width: 100%; height: auto; min-height: 184px; }
+#sec-monitoring .mn-transport-card:last-child { height: auto; }
+#sec-monitoring .mn-transport-label { min-width: 0; }
+#sec-monitoring .mn-transport-card.is-no-icon .mn-transport-row { margin-top: 0; }
+#sec-monitoring .mn-transport-empty { flex: none; width: 100%; box-sizing: border-box; font-size: 20px; line-height: 28px; color: var(--mn-muted); white-space: pre-line; overflow-wrap: break-word; }
+
+/* Corrected 32px wheat legend asset, Figma 779:1069. */
+#sec-monitoring .mn-legend .is-rye { width: 32px; height: 32px; margin: 0; object-fit: contain; }
+
+/* Operator adjustment of the two displayed national totals. */
+#sec-monitoring .mn-total-editor { position: absolute; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; background: rgba(5,15,18,.8); }
+#sec-monitoring .mn-total-editor-panel { width: 760px; box-sizing: border-box; padding: 40px; border-radius: 32px; background: #1b302e; color: var(--mn-text); box-shadow: inset 0 0 0 1px rgba(255,255,255,.2); }
+#sec-monitoring .mn-total-editor-panel h2 { margin: 0 0 16px; font-size: 32px; font-weight: 400; }
+#sec-monitoring .mn-total-editor-panel p { margin: 0 0 28px; font-size: 22px; line-height: 30px; color: var(--mn-muted); }
+#sec-monitoring .mn-total-editor-field { display: flex; flex-direction: column; gap: 12px; margin-top: 24px; font-size: 24px; }
+#sec-monitoring .mn-total-editor-field input { width: 100%; box-sizing: border-box; padding: 16px 20px; border: 1px solid rgba(255,255,255,.3); border-radius: 16px; background: #102321; color: white; font: inherit; font-size: 32px; }
+#sec-monitoring .mn-total-editor-field input:focus { outline: 2px solid var(--mn-gold); outline-offset: 2px; }
+#sec-monitoring .mn-total-editor-error { min-height: 28px; margin-top: 16px; font-size: 20px; line-height: 28px; color: #ffb7ab; }
+#sec-monitoring .mn-total-editor-actions { display: flex; gap: 12px; margin-top: 16px; }
+#sec-monitoring .mn-total-editor-actions .mn-btn { position: static; flex: 1; width: auto; height: 72px; font-size: 22px; }
+#sec-monitoring .mn-total-editor-actions .is-primary { background: #855812; }
+
+/* Three national totals; preserve the position and height of the region ranking. */
+#sec-monitoring .mn-col .mn-total { height: 367px; flex: none; padding: 24px; gap: 12px; }
+#sec-monitoring .mn-col .mn-total .mn-num { font-size: 46px; line-height: 1.1; margin-top: 0; }
+#sec-monitoring .mn-col .mn-total .mn-note { font-size: 14px; line-height: 20px; margin-top: 0; }
+#sec-monitoring .mn-col .mn-total .mn-slot + .mn-slot { margin-top: 8px; }
+#sec-monitoring .mn-col .mn-gost { height: 82px; flex: none; padding: 12px 24px; }
+#sec-monitoring .mn-col .mn-gost .mn-num { font-size: 36px; line-height: 36px; margin-top: 0; }
+#sec-monitoring .mn-col .mn-gost .mn-note { font-size: 14px; line-height: 20px; margin-top: 2px; }
+#sec-monitoring .mn-total-editor-panel { max-height: calc(100% - 48px); overflow-y: auto; }

@@ -1,0 +1,195 @@
+/* Mobile atlas: quiet light chrome with dark map and globe visuals. */
+.mobile-map-year-wrap, .mobile-export-year-wrap, .mobile-map-switch, .mobile-map-details { display:none; }
+@media (max-width:1100px) {
+  html.web-site body #sec-monitoring #card { --mn-text:#18372d; --mn-muted:#526459; --mn-gold:#72531e; --mn-panel:#fffefa; --mn-bg:#f2f1e9; --mn-bg-region:#f2f1e9; --mn-blur:none; }
+  html.web-site body #sec-monitoring #card { background:#f2f1e9!important; background-image:none!important; color:#18372d; }
+  html.web-site body #sec-monitoring #card .mn-title,
+  html.web-site body #sec-monitoring #card .mn-title-reg,
+  html.web-site body #sec-monitoring #card .pres-title { color:#18372d!important; }
+  html.web-site body #sec-monitoring #card .mn-panel { background:#fffefa!important; color:#18372d!important; border:1px solid #d9ded5; box-shadow:none; backdrop-filter:none; }
+  html.web-site body #sec-monitoring #card .mn-cap,
+  html.web-site body #sec-monitoring #card .mn-num,
+  html.web-site body #sec-monitoring #card .mn-note,
+  html.web-site body #sec-monitoring #card .mn-top-head,
+  html.web-site body #sec-monitoring #card .mn-pres-name,
+  html.web-site body #sec-monitoring #card .mn-pres-body,
+  html.web-site body #sec-monitoring #card .mn-pres-contacts,
+  html.web-site body #sec-monitoring #card .mn-pres-areas-title,
+  html.web-site body #sec-monitoring #card .c-name,
+  html.web-site body #sec-monitoring #card .c-pct,
+  html.web-site body #sec-monitoring #card .k-name,
+  html.web-site body #sec-monitoring #card .k-val,
+  html.web-site body #sec-monitoring #card .t-line .nm,
+  html.web-site body #sec-monitoring #card .t-line .vl { color:#18372d; }
+  html.web-site body #sec-monitoring #card .mn-muted,
+  html.web-site body #sec-monitoring #card .mn-sub,
+  html.web-site body #sec-monitoring #card .mn-cls-sub,
+  html.web-site body #sec-monitoring #card .mn-cls-foot { color:#526459; }
+  html.web-site body #sec-monitoring #card #map-box { aspect-ratio:1888/1048!important; min-height:0!important; max-height:none!important; background:#0e2b2e; border-color:#d9ded5; }
+  html.web-site body #sec-monitoring #card #map { width:100%!important; height:100%!important; }
+  html.web-site body #sec-monitoring #card #map-tools { inset:auto 8px 8px auto; }
+  html.web-site body #sec-monitoring #card #map-tools #zoom-reset { display:none; }
+  html.web-site body #sec-monitoring #card #map-tools .mn-zooms { flex-direction:column; }
+  html.web-site body #sec-monitoring #card #map-tools .mn-round { background:#1e563b!important; }
+  html.web-site body #sec-monitoring #card #map-tools .mn-round svg { fill:#fff!important; }
+  html.web-site body #sec-monitoring #card .mn-top .t-rk,
+  html.web-site body #sec-monitoring #card .mn-top .t-main { color:#18372d; }
+  html.web-site body #sec-monitoring #card .mn-pres-contacts a { color:#1e563b; text-decoration:underline; text-underline-offset:3px; }
+
+  html.web-site body #sec-monitoring #card { gap:12px; padding:16px 16px 24px; }
+  html.web-site body #sec-monitoring #card .mn-title { order:-7; font-size:24px; line-height:30px; }
+  html.web-site body #sec-monitoring #card .mn-search { order:-5; min-height:48px; }
+  html.web-site body #sec-monitoring #card .mn-search input { background:#fffefa!important; color:#18372d!important; border-color:#d9ded5!important; }
+  html.web-site body #sec-monitoring #card .mn-search input::placeholder { color:#526459!important; }
+  html.web-site body #sec-monitoring #card .mobile-map-switch { order:-4; display:grid; grid-template-columns:1fr 1fr; gap:4px; padding:4px; border:1px solid #d9ded5; border-radius:10px; background:#fffefa; }
+  html.web-site body #sec-monitoring #card .mobile-map-switch button { min-height:40px; border-radius:7px; color:#526459; font-family:inherit; font-size:14px; line-height:20px; font-weight:600; }
+  html.web-site body #sec-monitoring #card .mobile-map-switch button[aria-pressed="true"] { background:#1e563b; color:#fff; }
+  html.web-site body #sec-monitoring #card .mobile-map-year-wrap { order:-6; display:flex; align-items:center; justify-content:space-between; min-height:44px; padding:0 12px; border:1px solid #d9ded5; border-radius:8px; background:#fffefa; color:#526459; font-size:14px; }
+  html.web-site body #sec-monitoring #card .mobile-map-year { min-width:112px; height:40px; padding:0 10px; border:0; background:transparent; color:#18372d; font-family:inherit; font-size:16px; font-weight:600; line-height:24px; }
+  html.web-site body #sec-monitoring #card .mn-legend { order:-2; padding:0 2px; color:#526459; }
+  html.web-site body #sec-monitoring #card .mn-col { display:flex!important; flex-direction:column; order:0; gap:10px!important; }
+  html.web-site body #sec-monitoring #card .mn-top { order:0; padding:14px!important; }
+  html.web-site body #sec-monitoring #card .mn-top .mn-top-head { margin:0 0 6px; font-size:16px; line-height:22px; }
+  html.web-site body #sec-monitoring #card .mn-top-list { max-height:360px!important; overflow:auto; }
+  html.web-site body #sec-monitoring #card .mn-top .t-row { min-height:46px; background:#fffefa; border-color:#d9ded5; }
+  html.web-site body #sec-monitoring #card .mn-top .t-line { align-items:flex-start; flex-wrap:wrap; }
+  html.web-site body #sec-monitoring #card .mn-top .t-line .nm { flex:1 1 60%; }
+  html.web-site body #sec-monitoring #card .mobile-map-details { order:1; padding:0; border:1px solid #d9ded5; border-radius:10px; background:#fffefa; }
+  html.web-site body #sec-monitoring #card .mobile-map-details summary { min-height:44px; padding:12px 14px; cursor:pointer; color:#18372d; font-size:14px; font-weight:600; }
+  html.web-site body #sec-monitoring #card .mobile-map-details .mn-panel { margin:0 10px 10px; width:auto!important; padding:12px!important; }
+  html.web-site body #sec-monitoring.on-map.mobile-list-mode #card #map-box { display:none; }
+  html.web-site body #sec-monitoring.on-map.mobile-list-mode #card .mn-legend { display:none; }
+  html.web-site body #sec-monitoring #card #search-results { position:relative; z-index:4; max-height:42dvh; overflow:auto; }
+  html.web-site body #sec-monitoring #card #search-results .mn-result { min-height:48px; color:#18372d; background:#fffefa; }
+  html.web-site body #sec-monitoring #card #scr-map .map-hint { display:none; }
+
+  html.web-site body #sec-monitoring.on-region #card #scr-region { gap:12px; }
+  html.web-site body #sec-monitoring #card #scr-region .mn-eyebrow { order:-7; font-size:12px; line-height:18px; }
+  html.web-site body #sec-monitoring #card #scr-region .mn-title-reg { order:-6; font-size:26px; line-height:32px; }
+  html.web-site body #sec-monitoring #card #scr-region .mn-sub { order:-5; }
+  html.web-site body #sec-monitoring #card #scr-region .mn-metrics { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+  html.web-site body #sec-monitoring #card #scr-region .mn-metrics .mn-panel { padding:12px!important; }
+  html.web-site body #sec-monitoring #card #scr-region .mn-metrics .mn-cap { margin:0 0 4px; font-size:13px; line-height:18px; }
+  html.web-site body #sec-monitoring #card #scr-region .mn-metrics .mn-num { font-size:22px; line-height:28px; }
+  html.web-site body #sec-monitoring #scr-region #card-key { grid-column:1/-1; min-height:56px!important; }
+  html.web-site body #sec-monitoring #card #scr-region .mn-right { gap:8px!important; }
+  html.web-site body #sec-monitoring #card #scr-region .mn-cls, html.web-site body #sec-monitoring #scr-region .mn-spec { padding:14px!important; }
+  html.web-site body #sec-monitoring #card #scr-region .mn-cls .mn-cap, html.web-site body #sec-monitoring #scr-region .mn-spec .mn-cap { margin-bottom:4px; font-size:16px; line-height:22px; }
+  html.web-site body #sec-monitoring #card #scr-region .mn-back { order:20; }
+
+  html.web-site body #sec-monitoring #card #scr-presence .pres-title { order:-6; font-size:24px; line-height:30px; }
+  html.web-site body #sec-monitoring #card #scr-presence .mn-pres-cap { order:-5; }
+  html.web-site body #sec-monitoring #card #scr-presence .web-presence-select { order:-4; }
+  html.web-site body #sec-monitoring #card #scr-presence #map-box { order:-3; }
+  html.web-site body #sec-monitoring #scr-presence #card-pres { max-height:none; }
+
+  html.web-site body #sec-globe #card { --text:#18372d; --strong:#18372d; --num:#18372d; --num2:#365346; --muted:#526459; --hint:#526459; --title:#18372d; --icon:#526459; --field-bg:#fffefa; --field-bg-focus:#fffefa; --field-line:#d9ded5; --field-line-focus:#1e563b; --field-ph:#526459; --page-bg:#f2f1e9; --card-bg:#f2f1e9; --panel:#fffefa; --line:#d9ded5; --hairline:#d9ded5; --divider:#d9ded5; --scroll-thumb:#aeb9ad; }
+  html.web-site body #sec-globe #card { display:flex; flex-direction:column; gap:12px; padding:20px 16px 28px!important; background:#f2f1e9!important; background-image:none!important; color:#18372d; overflow:visible; }
+  html.web-site body #sec-globe #card #screen-title { position:relative!important; inset:auto!important; order:-5; margin:0; padding:0; color:#18372d!important; font-size:26px; line-height:32px; text-transform:none; white-space:normal; }
+  html.web-site body #sec-globe #card .globe-slot { position:relative!important; inset:auto!important; order:-3; width:100%; height:min(44dvh,340px)!important; min-height:280px; flex:none; border-radius:12px; overflow:hidden; background:#071d18; }
+  html.web-site body #sec-globe #card #glabels { display:none; }
+  html.web-site body #sec-globe.is-intro #card #gl-intro { position:relative!important; inset:auto!important; order:-3; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+  html.web-site body #sec-globe.is-intro #card .globe-slot { display:none; }
+  html.web-site body #sec-globe #card #gl-intro .orb { position:relative!important; inset:auto!important; width:100%; height:auto; aspect-ratio:1; box-shadow:none; }
+  html.web-site body #sec-globe #card #gl-intro .intro-col { position:relative!important; inset:auto!important; width:100%; height:auto; display:flex; flex-direction:column; gap:8px; }
+  html.web-site body #sec-globe #card .intro-col.i-left { grid-column:1; grid-row:2; }
+  html.web-site body #sec-globe #card .intro-col.i-right { grid-column:2; grid-row:2; }
+  html.web-site body #sec-globe #card .intro-card { min-height:84px; padding:12px; background:#fffefa!important; color:#18372d; border:1px solid #d9ded5; }
+  html.web-site body #sec-globe #card .intro-cap { color:#526459; font-size:12px; line-height:18px; white-space:normal; }
+  html.web-site body #sec-globe #card .intro-val { gap:4px; margin-top:6px; flex-wrap:wrap; }
+  html.web-site body #sec-globe #card .intro-val b { color:#18372d; font-size:22px; line-height:28px; }
+  html.web-site body #sec-globe #card .intro-val span { color:#526459; font-size:12px; line-height:18px; }
+  html.web-site body #sec-globe #card #intro-go { position:relative!important; inset:auto!important; grid-column:1/-1; width:100%; height:auto; min-height:48px; padding:12px; background:#1e563b; color:#fff; border-radius:8px; }
+  html.web-site body #sec-globe #card #timeline { position:relative!important; inset:auto!important; order:-4; display:block!important; width:100%!important; height:auto!important; min-height:0; padding:8px!important; overflow-x:auto; background:#fffefa!important; color:#18372d; border:1px solid #d9ded5; border-radius:10px; box-shadow:none; }
+  html.web-site body #sec-globe #card #timeline::before { display:none; }
+  html.web-site body #sec-globe #card #years { display:flex; width:max-content; min-width:100%; gap:4px; justify-content:space-between; }
+  html.web-site body #sec-globe #card #years .year-pill { width:52px; height:auto; min-height:44px; }
+  html.web-site body #sec-globe #card #years .year-pill .yr { width:52px; height:40px; padding:0 4px; color:#18372d; font-size:13px; line-height:40px; border-radius:8px; background:#f2f1e9; border:1px solid #d9ded5; }
+  html.web-site body #sec-globe #card #years .year-pill.is-active .yr { background:#1e563b; border-color:#1e563b; color:#fff; font-size:13px; }
+  html.web-site body #sec-globe #card #years .year-pill.is-off { opacity:.58; }
+  html.web-site body #sec-globe #card .panel { position:relative!important; inset:auto!important; width:100%!important; height:auto!important; min-height:0!important; max-height:none; padding:16px!important; border-radius:12px; background:#fffefa!important; color:#18372d!important; border:1px solid #d9ded5; backdrop-filter:none; box-shadow:none; }
+  html.web-site body #sec-globe #card #panel-left { order:-2; }
+  html.web-site body #sec-globe #card #panel-left .search { height:48px; }
+  html.web-site body #sec-globe #card #panel-left .search input { height:48px; padding:0 12px 0 40px; color:#18372d; background:#fffefa; border:1px solid #d9ded5; }
+  html.web-site body #sec-globe #card #panel-left .search input::placeholder { color:#526459; }
+  html.web-site body #sec-globe #card #panel-summary, html.web-site body #sec-globe #panel-news, html.web-site body #sec-globe #panel-country, html.web-site body #sec-globe #panel-products { color:#18372d!important; }
+  html.web-site body #sec-globe #card #country-name, html.web-site body #sec-globe #card .metric-value, html.web-site body #sec-globe #card .metric-caption, html.web-site body #sec-globe #card .box-head, html.web-site body #sec-globe #card .prod-head, html.web-site body #sec-globe #card .product-item .pn, html.web-site body #sec-globe #card .product-item .pv, html.web-site body #sec-globe #card .news-item { color:#18372d!important; }
+  html.web-site body #sec-globe #card .country-scroll { max-height:48dvh; }
+  html.web-site body #sec-globe #card .product-grid { max-height:none; overflow:visible; }
+  html.web-site body #sec-globe #card .intro-val span { color:#526459; }
+  html.web-site body #sec-globe #card #touch-hint { display:none!important; }
+}
+/* The source atlas remains a fixed-coordinate canvas; its box keeps that ratio. */
+@media (max-width:1100px) {
+  html.web-site body #sec-monitoring #card #map-box { height:auto!important; aspect-ratio:1888/1048!important; }
+  html.web-site body #sec-monitoring #card #map { position:absolute; inset:0; display:block; }
+  html.web-site body #sec-monitoring #card .mobile-map-details { display:block; }
+  html.web-site body #sec-monitoring #card .mobile-map-details[hidden] { display:none; }
+  html.web-site body #sec-monitoring #card .mn-top .t-rk { flex:none; background:#edf2eb; color:#526459; }
+  html.web-site body #sec-monitoring #card .mn-top .t-row { border-bottom:1px solid #d9ded5; border-radius:0; }
+  html.web-site body #sec-monitoring #card .mn-top .t-main { flex:1; padding:8px!important; }
+  html.web-site body #sec-monitoring #card .mn-top .t-line .vl { flex:none; font-variant-numeric:tabular-nums; }
+  html.web-site body #sec-monitoring #card .mn-top-list { max-height:56dvh!important; }
+  html.web-site body #sec-monitoring #card .mn-pres-tel a { display:block; width:fit-content; min-height:44px; padding:8px 0; overflow-wrap:anywhere; }
+  html.web-site body #sec-monitoring #card #card-pres { overflow:visible; }
+  html.web-site body #sec-monitoring #card .mn-btn { background:#e4e9df; color:#18372d; border:1px solid #cbd6c9; }
+  html.web-site body #sec-monitoring #card .mn-search-ico { fill:#526459; }
+  html.web-site body #sec-monitoring #card .mn-metrics .mn-num { font-size:24px; line-height:30px; }
+  html.web-site body #sec-globe #card #years { display:none!important; }
+  html.web-site body #sec-globe #card .mobile-export-year-wrap { display:flex; align-items:center; justify-content:space-between; gap:12px; color:#526459; font-size:14px; }
+  html.web-site body #sec-globe #card .mobile-export-year { min-width:120px; min-height:44px; padding:8px 12px; border:1px solid #cbd6c9; border-radius:8px; background:#fffefa; color:#18372d; font:inherit; font-size:16px; }
+  html.web-site body #sec-globe #card #panel-left { order:-3; }
+  html.web-site body #sec-globe #card .globe-slot { order:-2; }
+  html.web-site body #sec-globe #card .country-row { color:#18372d; cursor:pointer; }
+  html.web-site body #sec-globe #card .country-row .vl { color:#526459; white-space:nowrap; margin-left:auto; font-size:13px; font-variant-numeric:tabular-nums; }
+  html.web-site body #sec-globe #card .country-row .nm { flex:1; min-width:0; }
+  html.web-site body #sec-globe #card .country-scroll { max-height:40dvh; }
+  html.web-site body #sec-globe #card .metric-unit,
+  html.web-site body #sec-globe #card .rank-row,
+  html.web-site body #sec-globe #card .sum-note,
+  html.web-site body #sec-globe #card #country-rank,
+  html.web-site body #sec-globe #card .product-more { color:#526459; }
+  html.web-site body #sec-globe #card #panel-country { order:-3; }
+  html.web-site body #sec-globe #card #panel-products { order:-2; }
+  html.web-site body #sec-globe #card #country-name { display:block; font-size:24px; line-height:30px; overflow-wrap:anywhere; }
+  html.web-site body #sec-globe #card .ghost-btn { background:#e4e9df; color:#18372d; border:1px solid #cbd6c9; }
+  html.web-site body #sec-globe #card :is(button,a,select,input):focus-visible,
+  html.web-site body #sec-monitoring #card :is(button,a,select,input):focus-visible,
+  html.web-site body #sec-globe #card [role="button"]:focus-visible { outline:2px solid #1e563b; outline-offset:3px; }
+}
+@media (max-width:1100px) {
+  html.web-site body #sec-monitoring #card::before,
+  html.web-site body #sec-monitoring #card::after { content:none!important; }
+  html.web-site body #sec-globe.is-intro #card #timeline { display:none!important; }
+  html.web-site body #sec-monitoring #card .mn-transport-card { padding:16px; border:1px solid #d9ded5; border-radius:12px; background:#fffefa; backdrop-filter:none; }
+  html.web-site body #sec-monitoring #card .mn-transport-value { color:#18372d; font-size:28px; line-height:32px; }
+  html.web-site body #sec-monitoring #card .mn-transport-label { color:#526459; font-size:13px; line-height:20px; }
+}
+@media (max-width:1100px) {
+  html.web-site body #sec-globe #card #panel-left .search { display:block; padding:0; border:0; background:none; backdrop-filter:none; }
+  html.web-site body #sec-globe #card #panel-left .search-icon { position:absolute; left:12px; top:12px; width:24px; height:24px; margin:0; fill:#526459; pointer-events:none; }
+  html.web-site body #sec-globe #card #panel-left .search input { width:100%; box-sizing:border-box; font:inherit; font-size:16px; }
+}
+/* Screenshot redlines: remove the kiosk mask and dark-theme text shadows. */
+@media (max-width:1100px) {
+  html.web-site body #sec-globe,
+  html.web-site body #sec-monitoring { background:#f2f1e9!important; background-image:none!important; }
+  html.web-site body #sec-globe #card { clip-path:none!important; border-radius:0!important; }
+  html.web-site body #sec-globe #card * { text-shadow:none!important; }
+  html.web-site body #sec-globe #card .country-row .vl { display:block; }
+  html.web-site body #sec-monitoring #card .mn-search { padding:0; border-radius:8px; background:none; backdrop-filter:none; }
+  html.web-site body #sec-monitoring #card .mn-search input { width:100%; box-sizing:border-box; border:1px solid #d9ded5; }
+  html.web-site body #sec-monitoring #card .mn-search-ico { position:absolute; left:12px; top:12px; margin:0; pointer-events:none; }
+}
+@media (max-width:1100px) {
+  html.web-site body #sec-monitoring #card .mn-search { box-shadow:none; }
+  html.web-site body #sec-globe #card #sum-countries { display:block; font-size:16px; line-height:24px; text-transform:none; }
+}
+@media (max-width:1100px) {
+  html.web-site body #sec-globe #card #panel-top5 .section-title::after { content:' · тыс. т'; color:#526459; font-size:12px; white-space:nowrap; }
+}
+@media (max-width:1100px) {
+  html.web-site body #sec-monitoring #card #map-call,
+  html.web-site body #sec-monitoring #card #map-tip { color:#fffefa; }
+  html.web-site body #sec-monitoring #card .mn-num i { display:inline-block; white-space:nowrap; }
+}

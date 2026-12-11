@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<!-- ===================================================================
+     Единое приложение стенда «Золотая осень».
+
+     Все разделы живут в одном документе: браузер читает файл один раз,
+     разбирает вшитые ассеты один раз и один раз поднимает сцену three.js.
+     Переход между разделами — показ соседней обёртки под шторой, без
+     смены адреса, поэтому он мгновенный.
+
+       #sec-story        презентация «Путь зерна»
+       #sec-globe        глобус «Страны назначения»
+       #sec-monitoring   карта «Госмониторинг пшеницы РФ»
+
+     Разметка обёрток — это те же блоки, что в story.html, index.html
+     и monitoring.html. Те страницы остались для отладки разделов по
+     отдельности; правку разметки нужно вносить в обе, за этим следит
+     проверка в tools/publish_pages.py.
+
+     Порядок и жизненный цикл разделов ведёт src/shell.js, см. README,
+     раздел «Единое приложение».
+     =================================================================== -->
+<html lang="ru" class="theme-green">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Путь зерна — стенд ЦОК АПК</title>
+<link rel="stylesheet" href="styles/app.css">
+<link rel="stylesheet" href="styles/story-theme.css">
+<link rel="stylesheet" href="styles/story.css">
+<link rel="stylesheet" href="styles/monitoring.css">
+<link rel="stylesheet" href="styles/keyboard.css">
+<link rel="stylesheet" href="styles/responsive.css">
+<link rel="stylesheet" href="styles/mobile-shell.css">
+<link rel="stylesheet" href="styles/mobile-story.css">
+<link rel="stylesheet" href="styles/mobile-maps.css">
+<script src="src/responsive.js"></script>
+<script src="src/mobile-shell.js"></script>
+<script src="src/responsive-assets.js"></script>
+</head>
+<body>
+
+<!-- ==================== раздел 1: презентация ==================== -->
+<div id="sec-story" class="sec story-screen">
+<div id="stage">
+  <div id="card">
+    <canvas id="stars"></canvas>
+    <!-- сюда src/story.js рисует текущий экран -->
+    <div id="view"></div>
+    <div id="loading" class="loading">Загрузка…</div>
+  </div>
+</div>
+</div>
+
+<!-- ==================== раздел 2: глобус ==================== -->
+<div id="sec-globe" class="sec">
+<div id="stage">
+  <div id="card">
+
+    <!-- ================== слой сцены ==================
+         Глобус на стенде станет видеороликом. Слот один и тот же для
+         кадров «Карта» и «Страна»: если в config.json задан путь
+         globeVideo.main, показывается ролик, если путь пустой — в тех же
+         габаритах работает живая сцена three.js. Панели лежат выше. -->
+    <canvas id="stars"></canvas>
+    <div id="globe-stage" class="globe-slot">
+      <video id="globe-video" class="slot-video" muted loop playsinline autoplay preload="auto"></video>
+      <canvas id="globe"></canvas>
+    </div>
+    <div id="vignette"></div>
+    <div id="glabels"></div>
+
+    <!-- заголовок раздела: один на все три кадра -->
+    <h1 id="screen-title" class="screen-title">Россия-житница<br>мира</h1>
+
+    <!-- ========== кадр «Вход»: два глобуса и цифры за два года ========== -->
+    <section id="gl-intro">
+
+      <div id="orb-left" class="orb">
+        <video id="orb-video-left" class="slot-video" muted loop playsinline autoplay preload="auto"></video>
+        <img id="orb-poster-left" class="orb-poster" alt="">
+        <span class="orb-tag">[VIDEO]</span>
+      </div>
+
+      <div id="orb-right" class="orb">
+        <video id="orb-video-right" class="slot-video" muted loop playsinline autoplay preload="auto"></video>
+        <img id="orb-poster-right" class="orb-poster" alt="">
+        <span class="orb-tag">[VIDEO]</span>
+      </div>
+
+      <div class="intro-col i-left">
+        <section class="panel intro-card">
+          <div id="intro-l-cap" class="intro-cap">Экспорт зерна</div>
+          <div class="intro-val"><b id="intro-l-total">—</b><span>тыс. т</span></div>
+        </section>
+        <section class="panel intro-card">
+          <div class="intro-cap">Количество экспортированных культур</div>
+          <div class="intro-val"><b id="intro-l-crops">—</b><span id="intro-l-crops-u">культур</span></div>
+        </section>
+      </div>
+
+      <div class="intro-col i-right">
+        <section class="panel intro-card">
+          <div id="intro-r-cap" class="intro-cap">Экспорт зерна</div>
+          <div class="intro-val"><b id="intro-r-total">—</b><span>тыс. т</span></div>
+        </section>
+        <section class="panel intro-card">
+          <div class="intro-cap">Количество экспортированных культур</div>
+          <div class="intro-val"><b id="intro-r-crops">—</b><span id="intro-r-crops-u">культур</span></div>
+        </section>
+      </div>
+
+      <!-- служебная пометка: в кадре её нет, видна только с ?notes=1 -->
+      <div id="intro-note" class="demo-note is-note"></div>
+
+      <button id="intro-go" class="btn-gold" type="button">Посмотреть маршруты экспорта</button>
+    </section>
+
+    <!-- ========== кадр «Карта»: левая колонка ==========
+         Поиск, «Топ-10 направлений» и список остальных стран. -->
+    <section id="panel-left" class="panel">
+      <div class="search">
+        <!-- значок из кадра 25-globe-map (тот же, что в поиске по регионам) -->
+        <svg class="search-icon" viewBox="0 0 48 48" aria-hidden="true"><path d="M34.9778 37L25.8778 27.9C25.1556 28.4778 24.325 28.9352 23.3861 29.2722C22.4472 29.6093 21.4481 29.7778 20.3889 29.7778C17.7648 29.7778 15.544 28.869 13.7264 27.0514C11.9088 25.2338 11 23.013 11 20.3889C11 17.7648 11.9088 15.544 13.7264 13.7264C15.544 11.9088 17.7648 11 20.3889 11C23.013 11 25.2338 11.9088 27.0514 13.7264C28.869 15.544 29.7778 17.7648 29.7778 20.3889C29.7778 21.4481 29.6093 22.4472 29.2722 23.3861C28.9352 24.325 28.4778 25.1556 27.9 25.8778L37 34.9778L34.9778 37ZM20.3889 26.8889C22.1944 26.8889 23.7292 26.2569 24.9931 24.9931C26.2569 23.7292 26.8889 22.1944 26.8889 20.3889C26.8889 18.5833 26.2569 17.0486 24.9931 15.7847C23.7292 14.5208 22.1944 13.8889 20.3889 13.8889C18.5833 13.8889 17.0486 14.5208 15.7847 15.7847C14.5208 17.0486 13.8889 18.5833 13.8889 20.3889C13.8889 22.1944 14.5208 23.7292 15.7847 24.9931C17.0486 26.2569 18.5833 26.8889 20.3889 26.8889Z"></path></svg>
+        <input id="search" type="search" placeholder="Поиск по странам" autocomplete="off" inputmode="none" data-osk>
+      </div>
+
+      <div id="country-scroll" class="country-scroll">
+        <section id="panel-top5" class="panel top5-box">
+          <div class="section-title">Топ-10 направлений</div>
+          <div id="top5-list" class="top5-list"></div>
+        </section>
+
+        <div id="country-list" class="country-list"></div>
+      </div>
+    </section>
+
+    <!-- ========== кадр «Карта»: правая колонка ========== -->
+    <section id="panel-summary" class="panel box">
+      <div class="sum-main">
+        <div id="summary-head" class="box-head">
+          <span id="summary-title">Экспорт зерна</span>
+          <span id="summary-note" class="sum-note"></span>
+        </div>
+        <div class="metric">
+          <span id="sum-total" class="metric-value">—</span>
+          <span class="metric-unit">тыс. т</span>
+        </div>
+        <div class="metric-caption">
+          <span>поставлено на экспорт</span>
+          <!-- сколько стран-импортёров было в этом году (data/export.json) -->
+          <span id="sum-countries" class="sum-countries"></span>
+        </div>
+      </div>
+    </section>
+
+    <!-- лента новостей: тексты по годам из data/news.json -->
+    <section id="panel-news" class="panel">
+      <div id="news-list" class="news-list"></div>
+    </section>
+
+    <!-- ========== кадр «Страна» ==========
+         В кадре 25-globe-country карточка страны и таблица продукции —
+         две отдельные панели, одна под другой. -->
+    <section id="panel-country" class="panel box">
+      <span id="country-name">—</span>
+
+      <div class="metric">
+        <span id="country-total" class="metric-value">—</span>
+        <span class="metric-unit">тыс. т</span>
+      </div>
+      <div class="metric-caption">поставлено на экспорт</div>
+
+      <div class="rank-row">
+        <b id="country-rank">—</b>
+        <span>среди стран-импортёров<br>российского зерна</span>
+      </div>
+    </section>
+
+    <section id="panel-products" class="panel">
+      <div class="prod-head">
+        <span>Виды продукции, тыс.т</span>
+        <span id="country-more" class="product-more"></span>
+      </div>
+      <div id="country-products" class="product-grid"></div>
+    </section>
+
+    <!-- ========== панель годов (кадры «Карта» и «Страна») ========== -->
+    <button id="reset-view" class="ghost-btn" type="button" title="Вернуть исходный вид глобуса" aria-label="Сброс — вернуть исходный вид глобуса">
+      <span>Сброс</span>
+      <img id="reset-view-icon" width="36" height="36" alt="">
+    </button>
+    <div id="timeline" class="panel"><div id="years" class="years"></div></div>
+
+    <!-- возврат к списку стран и в главное меню -->
+    <button id="back-map" class="ghost-btn" type="button">&larr;&nbsp; К странам назначения</button>
+    <button id="home-btn" class="ghost-btn" type="button">Главное меню</button>
+
+        <!-- свои полосы прокрутки списка стран и ленты новостей:
+         места и размеры из кадра, рисует src/ui.js -->
+    <div id="sb-countries" class="sb"><i></i></div>
+    <div id="sb-news" class="sb"><i></i></div>
+    <div id="sb-products" class="sb"><i></i></div>
+
+    <div id="touch-hint">Коснитесь страны или маршрута, чтобы узнать больше</div>
+
+    <div id="brand">ЦОК АПК · Государственный мониторинг зерна</div>
+    <div id="loading" class="loading">Загрузка данных…</div>
+  </div>
+</div>
+</div>
+
+<!-- ==================== раздел 3: мониторинг ==================== -->
+<div id="sec-monitoring" class="sec mon-screen">
+<div id="stage">
+  <div id="card">
+    <canvas id="stars"></canvas>
+
+    <!-- Карта России: один холст на два самостоятельных экрана —
+         госмониторинг и регионы присутствия. Панели лежат поверх. -->
+    <div id="map-box">
+      <canvas id="map"></canvas>
+      <div id="map-tip" class="mn-tip"></div>
+      <div id="map-call" class="mn-call"><span id="call-name"></span><svg class="mn-call-line" width="1" height="1"><path d=""/></svg></div>
+    </div>
+
+    <!-- кнопки масштаба общие для карты обоих экранов -->
+    <div id="map-tools">
+      <button id="zoom-reset" type="button" title="Развернуть карту"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M19 12V7.1L7.1 19H12V22H2V12H5V16.9L16.9 5H12V2H22V12H19ZM29.65 46C28.85 46 28.0833 45.85 27.35 45.55C26.6167 45.25 25.9667 44.8167 25.4 44.25L15.2 34L16.7 32.45C17.2333 31.9167 17.8583 31.5583 18.575 31.375C19.2917 31.1917 20 31.2 20.7 31.4L24 32.35V16C24 15.4333 24.1917 14.9583 24.575 14.575C24.9583 14.1917 25.4333 14 26 14C26.5667 14 27.0417 14.1917 27.425 14.575C27.8083 14.9583 28 15.4333 28 16V37.65L23.15 36.3L28.25 41.4C28.4167 41.5667 28.625 41.7083 28.875 41.825C29.125 41.9417 29.3833 42 29.65 42H38C39.1 42 40.0417 41.6083 40.825 40.825C41.6083 40.0417 42 39.1 42 38V30C42 29.4333 42.1917 28.9583 42.575 28.575C42.9583 28.1917 43.4333 28 44 28C44.5667 28 45.0417 28.1917 45.425 28.575C45.8083 28.9583 46 29.4333 46 30V38C46 40.2 45.2167 42.0833 43.65 43.65C42.0833 45.2167 40.2 46 38 46H29.65ZM30 32V24C30 23.4333 30.1917 22.9583 30.575 22.575C30.9583 22.1917 31.4333 22 32 22C32.5667 22 33.0417 22.1917 33.425 22.575C33.8083 22.9583 34 23.4333 34 24V32H30ZM36 32V26C36 25.4333 36.1917 24.9583 36.575 24.575C36.9583 24.1917 37.4333 24 38 24C38.5667 24 39.0417 24.1917 39.425 24.575C39.8083 24.9583 40 25.4333 40 26V32H36Z"></path></svg></button>
+      <div class="mn-zooms">
+        <button id="zoom-in" class="mn-round" type="button" title="Приблизить"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M22 26.0002H9.99997V22.0002H22V10.0002H26V22.0002H38V26.0002H26V38.0002H22V26.0002Z"></path></svg></button>
+        <button id="zoom-out" class="mn-round" type="button" title="Отдалить"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M22 26H10V22H22H38V26H22Z"></path></svg></button>
+      </div>
+    </div>
+
+    <!-- ============ экран 23: карта госмониторинга ============ -->
+    <section id="scr-map" class="mon-scr is-on">
+
+      <h1 id="map-title" class="mn-title">Госмониторинг зерна
+пшеницы 2026</h1>
+
+      <!-- вкладки двух карт раздела (макеты 553:1480 и 553:1029):
+           госмониторинг и регионы присутствия -->
+
+      <!-- «Главное меню» справа сверху, как на глобусе: 300x108 -->
+      <button id="home-btn" class="mn-btn mn-home" type="button">Главное меню</button>
+      <!-- поиск по регионам: одно поле, переход в глобус — через главное меню -->
+      <div class="mn-search">
+        <svg class="mn-search-ico" viewBox="0 0 48 48" aria-hidden="true"><path d="M34.9778 37L25.8778 27.9C25.1556 28.4778 24.325 28.9352 23.3861 29.2722C22.4472 29.6093 21.4481 29.7778 20.3889 29.7778C17.7648 29.7778 15.544 28.869 13.7264 27.0514C11.9088 25.2338 11 23.013 11 20.3889C11 17.7648 11.9088 15.544 13.7264 13.7264C15.544 11.9088 17.7648 11 20.3889 11C23.013 11 25.2338 11.9088 27.0514 13.7264C28.869 15.544 29.7778 17.7648 29.7778 20.3889C29.7778 21.4481 29.6093 22.4472 29.2722 23.3861C28.9352 24.325 28.4778 25.1556 27.9 25.8778L37 34.9778L34.9778 37ZM20.3889 26.8889C22.1944 26.8889 23.7292 26.2569 24.9931 24.9931C26.2569 23.7292 26.8889 22.1944 26.8889 20.3889C26.8889 18.5833 26.2569 17.0486 24.9931 15.7847C23.7292 14.5208 22.1944 13.8889 20.3889 13.8889C18.5833 13.8889 17.0486 14.5208 15.7847 15.7847C14.5208 17.0486 13.8889 18.5833 13.8889 20.3889C13.8889 22.1944 14.5208 23.7292 15.7847 24.9931C17.0486 26.2569 18.5833 26.8889 20.3889 26.8889Z"></path></svg>
+        <!-- inputmode="none": системная клавиатура Windows не выезжает,
+             вместо неё своя экранная (src/keyboard.js, data-osk) -->
+        <input id="search" type="search" placeholder="Поиск по регионам" autocomplete="off" inputmode="none" data-osk>
+      </div>
+
+      <div class="mn-col">
+        <!-- две цифры сразу, без выбора вида пшеницы: общий валовой
+             сбор и общий обследованный объём -->
+        <section class="mn-panel mn-total">
+          <div class="mn-cap">Всего по России</div>
+          <div id="total-body"></div>
+        </section>
+
+        <section class="mn-panel mn-gost">
+          <div id="gost-body"></div>
+        </section>
+
+        <section class="mn-panel mn-top">
+          <div class="mn-top-head"><span id="top-head">Топ-10 регионов</span></div>
+          <div id="top-body" class="mn-top-list"></div>
+          <!-- своя полоса прокрутки: место и размер из кадра 23-monitoring -->
+          <div id="top-sb" class="mn-sb"><i></i></div>
+        </section>
+      </div>
+
+      <div class="mn-legend">
+        <span><i class="is-data"></i>Проводится госмониторинг</span>
+        <span><i class="is-none"></i>Не проводится госмониторинг</span>
+        <span><img id="legend-strong-wheat" class="is-rye" alt="">Регионы с сильной пшеницей</span>
+      </div>
+
+      <div class="map-hint">Коснитесь региона, чтобы узнать больше</div>
+
+    </section>
+
+    <!-- ============ экран 24: выбранный регион ============ -->
+    <section id="scr-region" class="mon-scr">
+
+      <div class="mn-scene"><video id="scene-video" muted loop playsinline preload="none" aria-label="Анимация зерна в лабораторном цилиндре"></video></div>
+
+      <div id="reg-eyebrow" class="mn-eyebrow">Госмониторинг пшеницы · 2026</div>
+      <h1 id="reg-title" class="mn-title-reg">Регион</h1>
+      <div id="reg-sub" class="mn-sub">Мягкая пшеница · Демонстрационные данные</div>
+
+      <button id="home-btn-reg" class="mn-btn mn-home-reg" type="button">Главное меню</button>
+
+      <!-- метки-цифры вокруг цилиндра: расставляет src/monitoring.js -->
+      <div id="marks" class="mn-marks"></div>
+
+      <div class="mn-metrics">
+        <section id="card-gross" class="mn-panel">
+          <div class="mn-cap">Валовой сбор</div>
+          <div id="gross-body"></div>
+        </section>
+        <section id="card-surv" class="mn-panel">
+          <div class="mn-cap">Обследовано зерна</div>
+          <div id="surv-body"></div>
+        </section>
+        <!-- переключатель: справа вместо классов зерна показываются
+             основные (средневзвешенные) показатели -->
+        <button id="card-key" class="mn-panel mn-key" type="button">
+          <div class="mn-cap">Основные показатели</div>
+          <div id="key-body"></div>
+        </button>
+      </div>
+
+      <!-- Правая колонка карточки: классы зерна и основные показатели
+           стоят друг под другом и видны одновременно. Классы забирают
+           столько высоты, сколько нужно их списку (2–5 строк), панель
+           показателей ниже — фиксированной высоты. -->
+      <div class="mn-right">
+        <section id="card-cls" class="mn-panel mn-cls">
+          <div class="mn-cap">Классы зерна</div>
+          <div id="cls-sub" class="mn-cls-sub">Доля от обследованного объёма</div>
+          <div id="cls-body" class="mn-cls-list"></div>
+          <div id="cls-foot" class="mn-cls-foot">Значения для показа структуры</div>
+        </section>
+
+        <!-- признак «сильной пшеницы» из таблицы заказчика: показывается
+             только у регионов, где он есть, и только при
+             monitoring.strongNote: true (см. src/monitoring.js) -->
+        <div id="cls-strong" class="mn-panel mn-strong">Регион с сильной пшеницей: белок &gt; 13,5&nbsp;% и клейковина &gt; 28&nbsp;%</div>
+
+        <!-- разбор основных показателей зерна: строки выбираются
+             и метками вокруг зерна, и нажатием прямо здесь -->
+        <section id="card-spec" class="mn-panel mn-spec">
+          <div class="mn-cap">Основные показатели</div>
+          <div id="spec-sub" class="mn-cls-sub"></div>
+          <div id="spec-body" class="mn-spec-list"></div>
+          <div id="spec-foot" class="mn-cls-foot"></div>
+        </section>
+      </div>
+
+      <button id="back-map" class="mn-btn mn-back" type="button">← К карте России</button>
+    </section>
+
+    <!-- ============ экран «Регионы присутствия ЦОК АПК» ============ -->
+    <section id="scr-presence" class="mon-scr">
+
+      <h1 class="pres-title">Регионы присутствия ЦОК АПК</h1>
+
+      <!-- вкладки двух карт раздела (макеты 553:1480 и 553:1029):
+           госмониторинг и регионы присутствия -->
+
+      <!-- «В Центр» — в центр управления презентации (экран hub) -->
+      <button id="hub-btn" class="mn-btn mn-hub" type="button">В Центр</button>
+
+      <div class="mn-pres-cap">Выбранный регион</div>
+
+      <!-- крестик: карточка закрывает восток карты, её можно убрать -->
+      <button id="pres-close" class="mn-pres-close" type="button"
+        title="Скрыть карточку" aria-label="Скрыть карточку">
+        <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M13.4 37L11 34.6 21.6 24 11 13.4 13.4 11 24 21.6 34.6 11 37 13.4 26.4 24 37 34.6 34.6 37 24 26.4 13.4 37Z"></path></svg>
+      </button>
+
+      <!-- карточка листается пальцем, если не помещается (три адреса
+           у Красноярского филиала); полоса прокрутки своя, как у «Топ-10» -->
+      <section id="card-pres" class="mn-panel mn-pres"></section>
+      <aside id="pres-transport" class="pres-transport" aria-label="Транспортная инфраструктура"></aside>
+      <div id="pres-sb" class="mn-sb mn-pres-sb is-off"><i></i></div>
+
+      <!-- слева внизу: число филиалов (считается по data/presence.json) -->
+      <div class="pres-count">
+        <span><i class="is-lab"></i><b id="pres-count">18 филиалов ЦОК АПК по всей России</b></span>
+        <span><i class="is-transport"></i>пункты пропуска и порты</span>
+      </div>
+
+      <div class="pres-hint">Выберите регион, чтобы узнать больше.
+        Перетаскивайте карту для перемещения.</div>
+    </section>
+
+    <!-- служебная пометка: в кадрах её нет, видна только с ?notes=1 -->
+    <div id="demo-note" class="mn-demo is-note">Свод госмониторинга качества зерна урожая 2026 года на 31.08.2026</div>
+    <div id="loading" class="loading">Загрузка данных…</div>
+  </div>
+</div>
+</div>
+
+<!-- штора между разделами: гасит стык при переключении -->
+<div id="page-fade" class="is-on"></div>
+
+<!-- Порядок важен: util.js даёт помощники, shell.js заводит реестр
+     разделов, дальше каждый раздел в него записывается. Библиотеки
+     глобуса идут перед globe.js. -->
+<script src="src/util.js"></script>
+<script src="src/keyboard.js"></script>
+<script src="src/shell.js"></script>
+
+<script src="src/story-content.js"></script>
+<script src="src/mobile-story.js"></script>
+<script src="src/story.js"></script>
+
+<script src="vendor/three.min.js"></script>
+<script src="vendor/topojson-client.min.js"></script>
+<script src="src/globe.js"></script>
+<script src="src/ui.js"></script>
+<script src="src/app.js"></script>
+
+<script src="src/mobile-maps.js"></script>
+<script src="src/monitoring.js"></script>
+</body>
+</html>
